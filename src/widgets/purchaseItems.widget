@@ -1,0 +1,255 @@
+{
+  "version": "1.0",
+  "name": "purchaseItems",
+  "template": "{\"type\":\"Card\",\"size\":\"sm\",\"children\":[{\"type\":\"Col\",\"children\":[{%- set _c -%}{%-for item in items -%},{\"type\":\"Row\",\"key\":{{ (item.title) | tojson }},\"align\":\"center\",\"children\":[{\"type\":\"Image\",\"src\":{{ (item.image) | tojson }},\"size\":48,\"children\":[]},{\"type\":\"Col\",\"children\":[{\"type\":\"Text\",\"value\":{{ (item.title) | tojson }},\"size\":\"md\",\"weight\":\"semibold\",\"color\":\"emphasis\",\"children\":[]},{\"type\":\"Text\",\"value\":{{ (item.subtitle) | tojson }},\"size\":\"sm\",\"color\":\"secondary\",\"children\":[]}]}]}{%-endfor-%}{%- endset -%}{{- (_c[1:] if _c and _c[0] == ',' else _c) -}}]},{\"type\":\"Divider\",\"flush\":true,\"children\":[]},{\"type\":\"Col\",\"children\":[{\"type\":\"Row\",\"children\":[{\"type\":\"Text\",\"value\":\"Subtotal\",\"size\":\"sm\",\"children\":[]},{\"type\":\"Spacer\",\"children\":[]},{\"type\":\"Text\",\"value\":{{ (subTotal) | tojson }},\"size\":\"sm\",\"children\":[]}]},{\"type\":\"Row\",\"children\":[{\"type\":\"Text\",\"value\":{{ ((\"Sales tax (\" ~ taxPct ~ \")\")) | tojson }},\"size\":\"sm\",\"children\":[]},{\"type\":\"Spacer\",\"children\":[]},{\"type\":\"Text\",\"value\":{{ (tax) | tojson }},\"size\":\"sm\",\"children\":[]}]},{\"type\":\"Row\",\"children\":[{\"type\":\"Text\",\"value\":\"Total with tax\",\"weight\":\"semibold\",\"size\":\"sm\",\"children\":[]},{\"type\":\"Spacer\",\"children\":[]},{\"type\":\"Text\",\"value\":{{ (total) | tojson }},\"weight\":\"semibold\",\"size\":\"sm\",\"children\":[]}]}]},{\"type\":\"Divider\",\"flush\":true,\"children\":[]},{\"type\":\"Col\",\"children\":[{\"type\":\"Button\",\"label\":\"Purchase\",\"onClickAction\":{\"type\":\"purchase\"},\"style\":\"primary\",\"block\":true,\"children\":[]},{\"type\":\"Button\",\"label\":\"Add to cart\",\"onClickAction\":{\"type\":\"add_to_cart\"},\"style\":\"secondary\",\"block\":true,\"children\":[]}]}]}",
+  "jsonSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "widget",
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "image": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": {
+              "type": "string"
+            },
+            "subtitle": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "image",
+            "title",
+            "subtitle"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 3
+      },
+      "subTotal": {
+        "type": "string",
+        "pattern": "^\\$\\d+(?:\\.\\d{2})?$"
+      },
+      "taxPct": {
+        "type": "string",
+        "pattern": "^\\d+(?:\\.\\d+)?%$"
+      },
+      "tax": {
+        "type": "string",
+        "pattern": "^\\$\\d+(?:\\.\\d{2})?$"
+      },
+      "total": {
+        "type": "string",
+        "pattern": "^\\$\\d+(?:\\.\\d{2})?$"
+      }
+    },
+    "required": [
+      "items",
+      "subTotal",
+      "taxPct",
+      "tax",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "outputJsonPreview": {
+    "type": "Card",
+    "size": "sm",
+    "children": [
+      {
+        "type": "Col",
+        "children": [
+          {
+            "type": "Row",
+            "key": "Black Sugar Hoick Latte",
+            "align": "center",
+            "children": [
+              {
+                "type": "Image",
+                "src": "https://cdn.openai.com/API/storybook/blacksugar.png",
+                "size": 48
+              },
+              {
+                "type": "Col",
+                "children": [
+                  {
+                    "type": "Text",
+                    "value": "Black Sugar Hoick Latte",
+                    "size": "md",
+                    "weight": "semibold",
+                    "color": "emphasis"
+                  },
+                  {
+                    "type": "Text",
+                    "value": "16oz Iced · Boba · $6.50",
+                    "size": "sm",
+                    "color": "secondary"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Row",
+            "key": "Classic Milk Tea",
+            "align": "center",
+            "children": [
+              {
+                "type": "Image",
+                "src": "https://cdn.openai.com/API/storybook/classic.png",
+                "size": 48
+              },
+              {
+                "type": "Col",
+                "children": [
+                  {
+                    "type": "Text",
+                    "value": "Classic Milk Tea",
+                    "size": "md",
+                    "weight": "semibold",
+                    "color": "emphasis"
+                  },
+                  {
+                    "type": "Text",
+                    "value": "16oz Iced · Double Boba · $6.75",
+                    "size": "sm",
+                    "color": "secondary"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Row",
+            "key": "Matcha Latte",
+            "align": "center",
+            "children": [
+              {
+                "type": "Image",
+                "src": "https://cdn.openai.com/API/storybook/matcha.png",
+                "size": 48
+              },
+              {
+                "type": "Col",
+                "children": [
+                  {
+                    "type": "Text",
+                    "value": "Matcha Latte",
+                    "size": "md",
+                    "weight": "semibold",
+                    "color": "emphasis"
+                  },
+                  {
+                    "type": "Text",
+                    "value": "16oz Iced · Boba · $6.50",
+                    "size": "sm",
+                    "color": "secondary"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Divider",
+        "flush": true
+      },
+      {
+        "type": "Col",
+        "children": [
+          {
+            "type": "Row",
+            "children": [
+              {
+                "type": "Text",
+                "value": "Subtotal",
+                "size": "sm"
+              },
+              {
+                "type": "Spacer"
+              },
+              {
+                "type": "Text",
+                "value": "$19.75",
+                "size": "sm"
+              }
+            ]
+          },
+          {
+            "type": "Row",
+            "children": [
+              {
+                "type": "Text",
+                "value": "Sales tax (8.75%)",
+                "size": "sm"
+              },
+              {
+                "type": "Spacer"
+              },
+              {
+                "type": "Text",
+                "value": "$1.72",
+                "size": "sm"
+              }
+            ]
+          },
+          {
+            "type": "Row",
+            "children": [
+              {
+                "type": "Text",
+                "value": "Total with tax",
+                "weight": "semibold",
+                "size": "sm"
+              },
+              {
+                "type": "Spacer"
+              },
+              {
+                "type": "Text",
+                "value": "$21.47",
+                "weight": "semibold",
+                "size": "sm"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Divider",
+        "flush": true
+      },
+      {
+        "type": "Col",
+        "children": [
+          {
+            "type": "Button",
+            "label": "Purchase",
+            "onClickAction": {
+              "type": "purchase"
+            },
+            "style": "primary",
+            "block": true
+          },
+          {
+            "type": "Button",
+            "label": "Add to cart",
+            "onClickAction": {
+              "type": "add_to_cart"
+            },
+            "style": "secondary",
+            "block": true
+          }
+        ]
+      }
+    ]
+  },
+  "encodedWidget": "eyJpZCI6IndpZ19zazEybmg4cyIsIm5hbWUiOiJwdXJjaGFzZUl0ZW1zIiwidmlldyI6IjxDYXJkXG4gIHNpemU9XCJzbVwiXG4-XG4gIDxDb2w-XG4gICAge2l0ZW1zLm1hcCgoaXRlbSkgPT4gKFxuICAgICAgPFJvdyBrZXk9e2l0ZW0udGl0bGV9IGFsaWduPVwiY2VudGVyXCI-XG4gICAgICAgIDxJbWFnZSBzcmM9e2l0ZW0uaW1hZ2V9IHNpemU9ezQ4fSAvPlxuICAgICAgICA8Q29sPlxuICAgICAgICAgIDxUZXh0XG4gICAgICAgICAgICB2YWx1ZT17aXRlbS50aXRsZX1cbiAgICAgICAgICAgIHNpemU9XCJtZFwiXG4gICAgICAgICAgICB3ZWlnaHQ9XCJzZW1pYm9sZFwiXG4gICAgICAgICAgICBjb2xvcj1cImVtcGhhc2lzXCJcbiAgICAgICAgICAvPlxuICAgICAgICAgIDxUZXh0IHZhbHVlPXtpdGVtLnN1YnRpdGxlfSBzaXplPVwic21cIiBjb2xvcj1cInNlY29uZGFyeVwiIC8-XG4gICAgICAgIDwvQ29sPlxuICAgICAgPC9Sb3c-XG4gICAgKSl9XG4gIDwvQ29sPlxuXG4gIDxEaXZpZGVyIGZsdXNoIC8-XG5cbiAgPENvbD5cbiAgICA8Um93PlxuICAgICAgPFRleHQgdmFsdWU9XCJTdWJ0b3RhbFwiIHNpemU9XCJzbVwiIC8-XG4gICAgICA8U3BhY2VyIC8-XG4gICAgICA8VGV4dCB2YWx1ZT17c3ViVG90YWx9IHNpemU9XCJzbVwiIC8-XG4gICAgPC9Sb3c-XG4gICAgPFJvdz5cbiAgICAgIDxUZXh0IHZhbHVlPXtgU2FsZXMgdGF4ICgke3RheFBjdH0pYH0gc2l6ZT1cInNtXCIgLz5cbiAgICAgIDxTcGFjZXIgLz5cbiAgICAgIDxUZXh0IHZhbHVlPXt0YXh9IHNpemU9XCJzbVwiIC8-XG4gICAgPC9Sb3c-XG4gICAgPFJvdz5cbiAgICAgIDxUZXh0IHZhbHVlPVwiVG90YWwgd2l0aCB0YXhcIiB3ZWlnaHQ9XCJzZW1pYm9sZFwiIHNpemU9XCJzbVwiIC8-XG4gICAgICA8U3BhY2VyIC8-XG4gICAgICA8VGV4dCB2YWx1ZT17dG90YWx9IHdlaWdodD1cInNlbWlib2xkXCIgc2l6ZT1cInNtXCIgLz5cbiAgICA8L1Jvdz5cbiAgPC9Db2w-XG5cbiAgPERpdmlkZXIgZmx1c2ggLz5cblxuICA8Q29sPlxuICAgIDxCdXR0b25cbiAgICAgIGxhYmVsPVwiUHVyY2hhc2VcIlxuICAgICAgb25DbGlja0FjdGlvbj17eyB0eXBlOiBcInB1cmNoYXNlXCIgfX1cbiAgICAgIHN0eWxlPVwicHJpbWFyeVwiXG4gICAgICBibG9ja1xuICAgIC8-XG4gICAgPEJ1dHRvblxuICAgICAgbGFiZWw9XCJBZGQgdG8gY2FydFwiXG4gICAgICBvbkNsaWNrQWN0aW9uPXt7IHR5cGU6IFwiYWRkX3RvX2NhcnRcIiB9fVxuICAgICAgc3R5bGU9XCJzZWNvbmRhcnlcIlxuICAgICAgYmxvY2tcbiAgICAvPlxuICA8L0NvbD5cbjwvQ2FyZD4iLCJkZWZhdWx0U3RhdGUiOnsiaXRlbXMiOlt7ImltYWdlIjoiaHR0cHM6Ly9jZG4ub3BlbmFpLmNvbS9BUEkvc3Rvcnlib29rL2JsYWNrc3VnYXIucG5nIiwidGl0bGUiOiJCbGFjayBTdWdhciBIb2ljayBMYXR0ZSIsInN1YnRpdGxlIjoiMTZveiBJY2VkIMK3IEJvYmEgwrcgJDYuNTAifSx7ImltYWdlIjoiaHR0cHM6Ly9jZG4ub3BlbmFpLmNvbS9BUEkvc3Rvcnlib29rL2NsYXNzaWMucG5nIiwidGl0bGUiOiJDbGFzc2ljIE1pbGsgVGVhIiwic3VidGl0bGUiOiIxNm96IEljZWQgwrcgRG91YmxlIEJvYmEgwrcgJDYuNzUifSx7ImltYWdlIjoiaHR0cHM6Ly9jZG4ub3BlbmFpLmNvbS9BUEkvc3Rvcnlib29rL21hdGNoYS5wbmciLCJ0aXRsZSI6Ik1hdGNoYSBMYXR0ZSIsInN1YnRpdGxlIjoiMTZveiBJY2VkIMK3IEJvYmEgwrcgJDYuNTAifV0sInN1YlRvdGFsIjoiJDE5Ljc1IiwidGF4UGN0IjoiOC43NSUiLCJ0YXgiOiIkMS43MiIsInRvdGFsIjoiJDIxLjQ3In0sInN0YXRlcyI6W119"
+}

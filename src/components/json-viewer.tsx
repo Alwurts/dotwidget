@@ -6,7 +6,7 @@ import { basicSetup, EditorView } from "codemirror";
 import { useEffect, useRef } from "react";
 
 interface JsonViewerProps {
-	data: Record<string, unknown>;
+	data: unknown;
 	className?: string;
 }
 

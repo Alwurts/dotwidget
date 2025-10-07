@@ -1,0 +1,97 @@
+{
+  "version": "1.0",
+  "name": "rideStatus",
+  "template": "{\"type\":\"Card\",\"size\":\"sm\",\"children\":[{\"type\":\"Title\",\"value\":\"1 min\",\"size\":\"xl\",\"children\":[]},{\"type\":\"Row\",\"align\":\"center\",\"children\":[{\"type\":\"Col\",\"minWidth\":\"auto\",\"children\":[{\"type\":\"Caption\",\"value\":\"Pick up\",\"children\":[]},{\"type\":\"Text\",\"value\":\"1008 Mission St\",\"truncate\":true,\"children\":[]}]},{\"type\":\"Spacer\",\"children\":[]},{\"type\":\"Col\",\"align\":\"end\",\"children\":[{\"type\":\"Caption\",\"value\":\"Driver\",\"children\":[]},{\"type\":\"Text\",\"value\":\"Jonathan\",\"children\":[]}]},{\"type\":\"Image\",\"src\":\"https://cdn.openai.com/API/storybook/driver.png\",\"size\":40,\"radius\":\"full\",\"children\":[]}]}]}",
+  "jsonSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "widget",
+    "type": "object",
+    "properties": {
+      "eta": {
+        "type": "string"
+      },
+      "address": {
+        "type": "string"
+      },
+      "driver": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "name",
+          "photo"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "eta",
+      "address",
+      "driver"
+    ],
+    "additionalProperties": false
+  },
+  "outputJsonPreview": {
+    "type": "Card",
+    "size": "sm",
+    "children": [
+      {
+        "type": "Title",
+        "value": "1 min",
+        "size": "xl"
+      },
+      {
+        "type": "Row",
+        "align": "center",
+        "children": [
+          {
+            "type": "Col",
+            "minWidth": "auto",
+            "children": [
+              {
+                "type": "Caption",
+                "value": "Pick up"
+              },
+              {
+                "type": "Text",
+                "value": "1008 Mission St",
+                "truncate": true
+              }
+            ]
+          },
+          {
+            "type": "Spacer"
+          },
+          {
+            "type": "Col",
+            "align": "end",
+            "children": [
+              {
+                "type": "Caption",
+                "value": "Driver"
+              },
+              {
+                "type": "Text",
+                "value": "Jonathan"
+              }
+            ]
+          },
+          {
+            "type": "Image",
+            "src": "https://cdn.openai.com/API/storybook/driver.png",
+            "size": 40,
+            "radius": "full"
+          }
+        ]
+      }
+    ]
+  },
+  "encodedWidget": "eyJpZCI6IndpZ19ja3U3cmpheCIsIm5hbWUiOiJyaWRlU3RhdHVzIiwidmlldyI6IjxDYXJkXG4gIHNpemU9XCJzbVwiXG4-XG4gIDxUaXRsZSB2YWx1ZT1cIjEgbWluXCIgc2l6ZT1cInhsXCIgLz5cblxuICA8Um93IGFsaWduPVwiY2VudGVyXCI-XG4gICAgPENvbCBtaW5XaWR0aD1cImF1dG9cIj5cbiAgICAgIDxDYXB0aW9uIHZhbHVlPVwiUGljayB1cFwiIC8-XG4gICAgICA8VGV4dCB2YWx1ZT1cIjEwMDggTWlzc2lvbiBTdFwiIHRydW5jYXRlIC8-XG4gICAgPC9Db2w-XG4gICAgPFNwYWNlciAvPlxuICAgIDxDb2wgYWxpZ249XCJlbmRcIj5cbiAgICAgIDxDYXB0aW9uIHZhbHVlPVwiRHJpdmVyXCIgLz5cbiAgICAgIDxUZXh0IHZhbHVlPVwiSm9uYXRoYW5cIiAvPlxuICAgIDwvQ29sPlxuXG4gICAgPEltYWdlXG4gICAgICBzcmM9XCJodHRwczovL2Nkbi5vcGVuYWkuY29tL0FQSS9zdG9yeWJvb2svZHJpdmVyLnBuZ1wiXG4gICAgICBzaXplPXs0MH1cbiAgICAgIHJhZGl1cz1cImZ1bGxcIlxuICAgIC8-XG4gIDwvUm93PlxuPC9DYXJkPiIsImRlZmF1bHRTdGF0ZSI6eyJldGEiOiIxIG1pbiIsImFkZHJlc3MiOiIxMDA4IE1pc3Npb24gU3QiLCJkcml2ZXIiOnsibmFtZSI6IkpvbmF0aGFuIiwicGhvdG8iOiJodHRwczovL2Nkbi5vcGVuYWkuY29tL0FQSS9zdG9yeWJvb2svZHJpdmVyLnBuZyJ9fSwic3RhdGVzIjpbXX0"
+}

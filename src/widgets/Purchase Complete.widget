@@ -1,0 +1,174 @@
+{
+  "version": "1.0",
+  "name": "Purchase Complete",
+  "template": "{\"type\":\"Card\",\"size\":\"sm\",\"children\":[{\"type\":\"Col\",\"gap\":3,\"children\":[{\"type\":\"Row\",\"align\":\"center\",\"gap\":2,\"children\":[{\"type\":\"Icon\",\"name\":\"check-circle-filled\",\"color\":\"success\",\"children\":[]},{\"type\":\"Text\",\"size\":\"sm\",\"value\":\"Purchase complete\",\"color\":\"success\",\"children\":[]}]},{\"type\":\"Divider\",\"color\":\"subtle\",\"flush\":true,\"children\":[]},{\"type\":\"Row\",\"gap\":3,\"children\":[{\"type\":\"Image\",\"src\":{{ (product.image) | tojson }},\"alt\":\"Blue folding chair\",\"size\":80,\"frame\":true,\"children\":[]},{\"type\":\"Col\",\"gap\":1,\"children\":[{\"type\":\"Title\",\"value\":{{ (product.name) | tojson }},\"maxLines\":2,\"children\":[]},{\"type\":\"Text\",\"value\":\"Free delivery • 14-day returns\",\"size\":\"sm\",\"color\":\"secondary\",\"children\":[]}]}]}]},{\"type\":\"Col\",\"gap\":2,\"padding\":{\"y\":2},\"children\":[{\"type\":\"Row\",\"children\":[{\"type\":\"Text\",\"value\":\"Estimated delivery\",\"size\":\"sm\",\"color\":\"secondary\",\"children\":[]},{\"type\":\"Spacer\",\"children\":[]},{\"type\":\"Text\",\"value\":\"Thursday, Oct 8\",\"size\":\"sm\",\"children\":[]}]},{\"type\":\"Row\",\"children\":[{\"type\":\"Text\",\"value\":\"Sold by\",\"size\":\"sm\",\"color\":\"secondary\",\"children\":[]},{\"type\":\"Spacer\",\"children\":[]},{\"type\":\"Text\",\"value\":\"OpenAI\",\"size\":\"sm\",\"children\":[]}]},{\"type\":\"Row\",\"children\":[{\"type\":\"Text\",\"value\":\"Paid\",\"size\":\"sm\",\"color\":\"secondary\",\"children\":[]},{\"type\":\"Spacer\",\"children\":[]},{\"type\":\"Text\",\"value\":\"$20.00\",\"size\":\"sm\",\"children\":[]}]}]},{\"type\":\"Button\",\"label\":\"View details\",\"onClickAction\":{\"type\":\"order.view_details\"},\"variant\":\"outline\",\"pill\":true,\"block\":true,\"children\":[]}]}",
+  "jsonSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "widget",
+    "type": "object",
+    "properties": {
+      "product": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "image"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "product"
+    ],
+    "additionalProperties": false
+  },
+  "outputJsonPreview": {
+    "type": "Card",
+    "size": "sm",
+    "children": [
+      {
+        "type": "Col",
+        "gap": 3,
+        "children": [
+          {
+            "type": "Row",
+            "align": "center",
+            "gap": 2,
+            "children": [
+              {
+                "type": "Icon",
+                "name": "check-circle-filled",
+                "color": "success"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "value": "Purchase complete",
+                "color": "success"
+              }
+            ]
+          },
+          {
+            "type": "Divider",
+            "color": "subtle",
+            "flush": true
+          },
+          {
+            "type": "Row",
+            "gap": 3,
+            "children": [
+              {
+                "type": "Image",
+                "src": "/blue-chair.png",
+                "alt": "Blue folding chair",
+                "size": 80,
+                "frame": true
+              },
+              {
+                "type": "Col",
+                "gap": 1,
+                "children": [
+                  {
+                    "type": "Title",
+                    "value": "Blue folding chair",
+                    "maxLines": 2
+                  },
+                  {
+                    "type": "Text",
+                    "value": "Free delivery • 14-day returns",
+                    "size": "sm",
+                    "color": "secondary"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Col",
+        "gap": 2,
+        "padding": {
+          "y": 2
+        },
+        "children": [
+          {
+            "type": "Row",
+            "children": [
+              {
+                "type": "Text",
+                "value": "Estimated delivery",
+                "size": "sm",
+                "color": "secondary"
+              },
+              {
+                "type": "Spacer"
+              },
+              {
+                "type": "Text",
+                "value": "Thursday, Oct 8",
+                "size": "sm"
+              }
+            ]
+          },
+          {
+            "type": "Row",
+            "children": [
+              {
+                "type": "Text",
+                "value": "Sold by",
+                "size": "sm",
+                "color": "secondary"
+              },
+              {
+                "type": "Spacer"
+              },
+              {
+                "type": "Text",
+                "value": "OpenAI",
+                "size": "sm"
+              }
+            ]
+          },
+          {
+            "type": "Row",
+            "children": [
+              {
+                "type": "Text",
+                "value": "Paid",
+                "size": "sm",
+                "color": "secondary"
+              },
+              {
+                "type": "Spacer"
+              },
+              {
+                "type": "Text",
+                "value": "$20.00",
+                "size": "sm"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Button",
+        "label": "View details",
+        "onClickAction": {
+          "type": "order.view_details"
+        },
+        "variant": "outline",
+        "pill": true,
+        "block": true
+      }
+    ]
+  },
+  "encodedWidget": "eyJpZCI6IndpZ19zdnM3aXY4aiIsIm5hbWUiOiJQdXJjaGFzZSBDb21wbGV0ZSIsInZpZXciOiI8Q2FyZCBzaXplPVwic21cIj5cbiAgICA8Q29sIGdhcD17M30-XG4gICAgICA8Um93IGFsaWduPVwiY2VudGVyXCIgZ2FwPXsyfT5cbiAgICAgICAgPEljb24gbmFtZT1cImNoZWNrLWNpcmNsZS1maWxsZWRcIiBjb2xvcj1cInN1Y2Nlc3NcIiAvPlxuICAgICAgPFRleHQgc2l6ZT1cInNtXCIgdmFsdWU9XCJQdXJjaGFzZSBjb21wbGV0ZVwiIGNvbG9yPVwic3VjY2Vzc1wiICAvPlxuICAgIDwvUm93PlxuICAgICAgPERpdmlkZXIgY29sb3I9XCJzdWJ0bGVcIiBmbHVzaC8-XG5cbiAgICAgIDxSb3cgZ2FwPXszfT5cbiAgICAgICAgPEltYWdlXG4gICAgICAgICAgc3JjPXtwcm9kdWN0LmltYWdlfVxuICAgICAgICAgIGFsdD1cIkJsdWUgZm9sZGluZyBjaGFpclwiXG4gICAgICAgIHNpemU9ezgwfVxuICAgICAgICAgIGZyYW1lXG4gICAgICAgIC8-XG4gICAgICAgIDxDb2wgZ2FwPXsxfT5cbiAgICAgICAgICA8VGl0bGUgdmFsdWU9e3Byb2R1Y3QubmFtZX0gbWF4TGluZXM9ezJ9IC8-XG4gICAgICAgICAgPFRleHQgdmFsdWU9XCJGcmVlIGRlbGl2ZXJ5IOKAoiAxNC1kYXkgcmV0dXJuc1wiIHNpemU9XCJzbVwiIGNvbG9yPVwic2Vjb25kYXJ5XCIgLz5cbiAgICAgICAgPC9Db2w-XG4gICAgICA8L1Jvdz5cbiAgICA8L0NvbD5cbiAgICA8Q29sIGdhcD17Mn0gcGFkZGluZz17e3k6Mn19PlxuICAgICAgPFJvdz5cbiAgICAgICAgPFRleHQgdmFsdWU9XCJFc3RpbWF0ZWQgZGVsaXZlcnlcIiBzaXplPVwic21cIiBjb2xvcj1cInNlY29uZGFyeVwiIC8-XG4gICAgICAgIDxTcGFjZXIgLz5cbiAgICAgICAgPFRleHQgdmFsdWU9XCJUaHVyc2RheSwgT2N0IDhcIiBzaXplPVwic21cIiAvPlxuICAgICAgPC9Sb3c-XG4gICAgICA8Um93PlxuICAgICAgICA8VGV4dCB2YWx1ZT1cIlNvbGQgYnlcIiBzaXplPVwic21cIiBjb2xvcj1cInNlY29uZGFyeVwiIC8-XG4gICAgICAgIDxTcGFjZXIgLz5cbiAgICAgICAgPFRleHQgdmFsdWU9XCJPcGVuQUlcIiBzaXplPVwic21cIiAvPlxuICAgICAgPC9Sb3c-XG4gICAgICA8Um93PlxuICAgICAgICA8VGV4dCB2YWx1ZT1cIlBhaWRcIiBzaXplPVwic21cIiBjb2xvcj1cInNlY29uZGFyeVwiIC8-XG4gICAgICAgIDxTcGFjZXIgLz5cbiAgICAgICAgPFRleHQgdmFsdWU9XCIkMjAuMDBcIiBzaXplPVwic21cIiAvPlxuICAgICAgPC9Sb3c-XG4gICAgPC9Db2w-XG5cbiAgICA8QnV0dG9uXG4gICAgICBsYWJlbD1cIlZpZXcgZGV0YWlsc1wiXG4gICAgICBvbkNsaWNrQWN0aW9uPXt7IHR5cGU6IFwib3JkZXIudmlld19kZXRhaWxzXCIgfX1cbiAgICAgIHZhcmlhbnQ9XCJvdXRsaW5lXCJcbiAgICAgIHBpbGxcbiAgICAgIGJsb2NrXG4gICAgLz5cbiAgPC9DYXJkPiIsImRlZmF1bHRTdGF0ZSI6eyJwcm9kdWN0Ijp7Im5hbWUiOiJCbHVlIGZvbGRpbmcgY2hhaXIiLCJpbWFnZSI6Ii9ibHVlLWNoYWlyLnBuZyJ9fSwic3RhdGVzIjpbXX0"
+}
