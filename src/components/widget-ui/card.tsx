@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 const cardVariants = cva(
 	// Base styles
-	"rounded-lg border bg-card text-card-foreground shadow-sm",
+	"rounded-2xl border bg-card text-card-foreground shadow-md",
 	{
 		variants: {
 			size: {
@@ -21,7 +21,7 @@ const cardVariants = cva(
 				full: "p-0 w-full h-full",
 			},
 			theme: {
-				light: "bg-white border-gray-200 text-gray-900",
+				light: "bg-white border-gray-100 text-gray-900",
 				dark: "bg-gray-900 border-gray-700 text-white",
 			},
 			collapsed: {

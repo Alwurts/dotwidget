@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "name": "Create Task",
+  "name": "create-task",
   "template": "{\"type\":\"Card\",\"size\":\"md\",\"children\":[{\"type\":\"Form\",\"onSubmitAction\":{\"type\":\"task.create\"},\"children\":[{\"type\":\"Col\",\"gap\":3,\"children\":[{\"type\":\"Text\",\"value\":{{ (title) | tojson }},\"size\":\"lg\",\"weight\":\"semibold\",\"editable\":{\"name\":\"task.title\",\"required\":true,\"placeholder\":\"Task title\",\"autoFocus\":false,\"autoSelect\":false},\"children\":[]},{\"type\":\"Text\",\"value\":\"Create a design proposal for how ChatKit's popup mode can support dynamic height and user resizing.\",\"minLines\":5,\"editable\":{\"name\":\"task.body\",\"required\":true,\"placeholder\":\"Describe the task…\"},\"children\":[]},{\"type\":\"Divider\",\"flush\":true,\"children\":[]},{\"type\":\"Row\",\"align\":\"center\",\"gap\":3,\"children\":[{\"type\":\"Row\",\"align\":\"center\",\"gap\":2,\"children\":[{\"type\":\"DatePicker\",\"name\":\"task.due\",\"placeholder\":\"Due date\",\"defaultValue\":\"2025-10-16\",\"clearable\":true,\"pill\":true,\"children\":[]}]},{\"type\":\"Spacer\",\"children\":[]},{\"type\":\"Button\",\"submit\":true,\"label\":\"Create task\",\"style\":\"primary\",\"children\":[]}]}]}]}]}",
   "jsonSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",

@@ -6,17 +6,21 @@ import type { Widgets } from "@openai/chatkit-react";
 // - TextAlign: 'start' | 'center' | 'end' - text alignment options
 // - ThemeColor: {dark: string; light: string} - theme-aware colors
 
-// Type for named colors supported by the title variants
-type NamedTitleColor =
-	| "primary"
-	| "secondary"
-	| "success"
-	| "danger"
-	| "warning"
-	| "info";
-
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+
+// Semantic color name mapping to Tailwind classes
+const colorClassMap: Record<string, string> = {
+	prose: "text-gray-900",
+	primary: "text-gray-900",
+	emphasis: "text-gray-950",
+	secondary: "text-gray-500",
+	tertiary: "text-gray-400",
+	success: "text-green-600",
+	warning: "text-orange-600",
+	danger: "text-red-600",
+	white: "text-white",
+};
 
 const titleVariants = cva("font-semibold", {
 	variants: {
@@ -30,24 +34,22 @@ const titleVariants = cva("font-semibold", {
 			"4xl": "text-4xl",
 			"5xl": "text-5xl",
 		},
-		color: {
-			primary: "text-gray-900",
-			secondary: "text-gray-600",
-			success: "text-green-600",
-			danger: "text-red-600",
-			warning: "text-orange-600",
-			info: "text-cyan-600",
-		},
 		textAlign: {
 			start: "text-start",
 			center: "text-center",
 			end: "text-end",
 		},
+		weight: {
+			normal: "font-normal",
+			medium: "font-medium",
+			semibold: "font-semibold",
+			bold: "font-bold",
+		},
 	},
 	defaultVariants: {
-		size: "lg",
-		color: "primary",
+		size: "md",
 		textAlign: "start",
+		weight: "medium",
 	},
 });
 
@@ -62,19 +64,34 @@ function Title({
 	maxLines, // number | undefined - from BaseTextProps
 	...restOfProps
 }: Widgets.Title) {
-	// Handle color - only use variant for named colors, handle custom colors separately
-	const isNamedColor =
-		typeof color === "string" &&
-		["primary", "secondary", "success", "danger", "warning", "info"].includes(
-			color,
-		);
+	// Handle custom color - map semantic names to classes or use as CSS value
+	let colorClass = "";
+	let customColor = {};
 
-	const customColorStyle =
-		!isNamedColor && color
-			? typeof color === "string"
-				? { color: color }
-				: { color: color.light } // Default to light theme
-			: {};
+	if (color) {
+		if (typeof color === "string") {
+			// Check if it's a semantic color name
+			if (colorClassMap[color]) {
+				colorClass = colorClassMap[color];
+			} else {
+				// Otherwise treat as CSS color value
+				customColor = { color: color };
+			}
+		} else {
+			// ThemeColor object - use light theme for now
+			customColor = { color: color.light };
+		}
+	}
+
+	// Handle maxLines
+	const maxLinesStyle = maxLines
+		? {
+				display: "-webkit-box",
+				WebkitLineClamp: maxLines,
+				WebkitBoxOrient: "vertical" as const,
+				overflow: "hidden",
+			}
+		: {};
 
 	return (
 		<h2
@@ -82,11 +99,16 @@ function Title({
 			className={cn(
 				titleVariants({
 					size: size,
-					color: isNamedColor ? (color as NamedTitleColor) : undefined,
+					weight: weight,
 					textAlign: textAlign,
 				}),
+				colorClass,
+				truncate && "truncate",
 			)}
-			style={customColorStyle}
+			style={{
+				...customColor,
+				...maxLinesStyle,
+			}}
 		>
 			{value}
 		</h2>

@@ -60,6 +60,19 @@ const textVariants = cva(
 	},
 );
 
+// Semantic color name mapping to Tailwind classes
+const colorClassMap: Record<string, string> = {
+	prose: "text-gray-900",
+	primary: "text-gray-900",
+	emphasis: "text-gray-950",
+	secondary: "text-gray-500",
+	tertiary: "text-gray-400",
+	success: "text-green-600",
+	warning: "text-orange-600",
+	danger: "text-red-600",
+	white: "text-white",
+};
+
 function Text({
 	type: _type, // 'Text'
 	value, // string - from BaseTextProps
@@ -77,12 +90,24 @@ function Text({
 	maxLines, // number | undefined - from BaseTextProps
 	...restOfProps
 }: Widgets.TextComponent) {
-	// Handle custom color
-	const customColor = color
-		? typeof color === "string"
-			? { color: color }
-			: { color: color.light }
-		: {};
+	// Handle custom color - map semantic names to classes or use as CSS value
+	let colorClass = "";
+	let customColor = {};
+
+	if (color) {
+		if (typeof color === "string") {
+			// Check if it's a semantic color name
+			if (colorClassMap[color]) {
+				colorClass = colorClassMap[color];
+			} else {
+				// Otherwise treat as CSS color value
+				customColor = { color: color };
+			}
+		} else {
+			// ThemeColor object - use light theme for now
+			customColor = { color: color.light };
+		}
+	}
 
 	// Handle width
 	const widthStyle = width ? { width: width } : {};
@@ -110,6 +135,7 @@ function Text({
 			truncate: truncate,
 			streaming: streaming,
 		}),
+		colorClass,
 	);
 
 	const baseStyles = {

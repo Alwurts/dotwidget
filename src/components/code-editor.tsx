@@ -34,10 +34,12 @@ export default function CodeEditor({
 						"&": {
 							height,
 							fontSize,
+							overflow: "hidden",
 						},
 						".cm-scroller": {
 							fontFamily:
 								'ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
+							overflow: "auto",
 						},
 					}),
 				],
@@ -57,7 +59,8 @@ export default function CodeEditor({
 	return (
 		<div
 			ref={editorRef}
-			className="border border-slate-200 dark:border-slate-600 rounded-lg overflow-hidden"
+			className="border border-slate-200 dark:border-slate-600 rounded-lg"
+			style={{ height, overflow: "hidden" }}
 		/>
 	);
 }

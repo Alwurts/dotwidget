@@ -3,15 +3,8 @@ declare module "*.widget" {
 		version: string;
 		name: string;
 		template: string;
-		jsonSchema: {
-			$schema: string;
-			$id: string;
-			type: string;
-			properties: Record<string, unknown>;
-			required?: string[];
-			additionalProperties?: boolean;
-		};
-		outputJsonPreview: Record<string, unknown>;
+		jsonSchema: unknown;
+		outputJsonPreview: unknown;
 		encodedWidget: string;
 	}
 

@@ -128,12 +128,13 @@ function Box({
 					}
 		: undefined;
 
-	// Handle gap
-	const gapValue = gap
-		? typeof gap === "number"
-			? `${gap * 0.25}rem`
-			: gap
-		: undefined;
+	// Handle gap - convert number to rem, use string as-is, no default gap for Box
+	const gapValue =
+		gap !== undefined
+			? typeof gap === "number"
+				? `${gap * 0.25}rem`
+				: gap
+			: undefined;
 
 	return (
 		<div

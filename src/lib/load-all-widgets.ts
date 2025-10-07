@@ -7,18 +7,18 @@
  */
 
 // Import all .widget files
-import createTaskWidget from "@/widgets/Create Task.widget";
-import draftEmailWidget from "@/widgets/draftEmail.widget";
-import enableNotificationWidget from "@/widgets/Enable Notification.widget";
-import eventSessionWidget from "@/widgets/Event Session.widget";
-import flightTrackerWidget from "@/widgets/Flight Tracker.widget";
-import playerCardWidget from "@/widgets/Player Card.widget";
-import playlistWidget from "@/widgets/Playlist.widget";
-import purchaseCompleteWidget from "@/widgets/Purchase Complete.widget";
-import purchaseItemsWidget from "@/widgets/purchaseItems.widget";
-import rideStatusWidget from "@/widgets/rideStatus.widget";
-import softwarePurchaseWidget from "@/widgets/Software Purchase.widget";
-import weatherForecastWidget from "@/widgets/weatherForecast.widget";
+import createTaskWidget from "@/widgets/create-task.widget";
+import draftEmailWidget from "@/widgets/draft-email.widget";
+import enableNotificationWidget from "@/widgets/enable-notification.widget";
+import eventSessionWidget from "@/widgets/event-session.widget";
+import flightTrackerWidget from "@/widgets/flight-tracker.widget";
+import playerCardWidget from "@/widgets/player-card.widget";
+import playlistWidget from "@/widgets/playlist.widget";
+import purchaseCompleteWidget from "@/widgets/purchase-complete.widget";
+import purchaseItemsWidget from "@/widgets/purchase-items.widget";
+import rideStatusWidget from "@/widgets/ride-status.widget";
+import softwarePurchaseWidget from "@/widgets/software-purchase.widget";
+import weatherForecastWidget from "@/widgets/weather-forecast.widget";
 
 export const getAllWidgets = () => {
 	return [

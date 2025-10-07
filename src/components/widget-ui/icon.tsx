@@ -223,7 +223,7 @@ function Icon({
 			)}
 			style={customColorStyle}
 		>
-			<IconComponent className="w-full h-full" />
+			<IconComponent className="w-full h-full" strokeWidth={2.5} />
 		</span>
 	);
 }

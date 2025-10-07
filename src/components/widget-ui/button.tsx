@@ -10,13 +10,13 @@ import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
 	// Base styles
-	"inline-flex items-center justify-center gap-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+	"inline-flex items-center justify-center gap-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 rounded-full",
 	{
 		variants: {
 			variant: {
 				solid: "",
 				soft: "",
-				outline: "border-2",
+				outline: "border-2 bg-transparent",
 				ghost: "border-0",
 			},
 			color: {
@@ -40,10 +40,6 @@ const buttonVariants = cva(
 				"2xl": "text-lg px-7 py-4",
 				"3xl": "text-xl px-8 py-5",
 			},
-			pill: {
-				true: "rounded-full",
-				false: "rounded-md",
-			},
 			uniform: {
 				true: "px-3 py-3",
 				false: "",
@@ -65,7 +61,7 @@ const buttonVariants = cva(
 				variant: "solid",
 				color: "secondary",
 				className:
-					"bg-gray-600 text-white hover:bg-gray-700 focus-visible:ring-gray-500",
+					"bg-black text-white hover:bg-gray-900 focus-visible:ring-gray-500",
 			},
 			{
 				variant: "solid",
@@ -163,7 +159,7 @@ const buttonVariants = cva(
 				variant: "outline",
 				color: "secondary",
 				className:
-					"border-gray-600 text-gray-600 hover:bg-gray-50 focus-visible:ring-gray-500",
+					"border-gray-800 text-gray-800 hover:bg-gray-50 focus-visible:ring-gray-500",
 			},
 			{
 				variant: "outline",
@@ -249,9 +245,8 @@ const buttonVariants = cva(
 		],
 		defaultVariants: {
 			variant: "solid",
-			color: "primary",
-			size: "md",
-			pill: false,
+			color: "secondary",
+			size: "lg",
 			uniform: false,
 			block: false,
 		},
@@ -278,7 +273,7 @@ function Button({
 	color, // 'primary' | 'secondary' | 'info' | 'discovery' | 'success' | 'caution' | 'warning' | 'danger' | undefined
 	variant, // ControlVariant | undefined - ChatKit shared type: 'solid' | 'soft' | 'outline' | 'ghost'
 	size, // ControlSize | undefined - ChatKit shared type: size variants
-	pill, // boolean | undefined
+	pill: _pill, // boolean | undefined
 	uniform, // boolean | undefined
 	block, // boolean | undefined
 	disabled, // boolean | undefined
@@ -296,7 +291,6 @@ function Button({
 					variant: variant,
 					color: color,
 					size: size,
-					pill: pill,
 					uniform: uniform,
 					block: block,
 				}),

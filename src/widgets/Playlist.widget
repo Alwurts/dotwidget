@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "name": "Playlist",
+  "name": "playlist",
   "template": "{\"type\":\"Card\",\"size\":\"sm\",\"children\":[{\"type\":\"Image\",\"src\":{{ (bannerImage) | tojson }},\"alt\":\"K-POP\",\"height\":180,\"fit\":\"cover\",\"flush\":true,\"children\":[]},{\"type\":\"Col\",\"padding\":{\"y\":2},\"children\":[{%- set _c -%}{%-for item in tracks -%},{\"type\":\"Row\",\"key\":{{ (item.id) | tojson }},\"align\":\"center\",\"gap\":3,\"children\":[{\"type\":\"Caption\",\"value\":{{ (((index + 1))) | tojson }},\"children\":[]},{\"type\":\"Image\",\"src\":{{ (item.cover) | tojson }},\"children\":[]},{\"type\":\"Col\",\"flex\":\"auto\",\"gap\":0,\"children\":[{\"type\":\"Text\",\"value\":{{ (item.title) | tojson }},\"weight\":\"semibold\",\"children\":[]},{\"type\":\"Text\",\"value\":{{ (item.artist) | tojson }},\"size\":\"sm\",\"color\":\"secondary\",\"children\":[]}]},{\"type\":\"Button\",\"iconStart\":\"play\",\"variant\":\"ghost\",\"uniform\":true,\"size\":\"xl\",\"onClickAction\":{\"type\":\"music.play\",\"payload\":{\"id\":{{ (item.id) | tojson }}}},\"children\":[]}]}{%-endfor-%}{%- endset -%}{{- (_c[1:] if _c and _c[0] == ',' else _c) -}}]},{\"type\":\"Button\",\"label\":\"View playlist\",\"variant\":\"outline\",\"pill\":true,\"block\":true,\"onClickAction\":{\"type\":\"view.playlist\",\"payload\":{\"name\":\"kpop\"}},\"children\":[]}]}",
   "jsonSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",

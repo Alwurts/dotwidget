@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "name": "rideStatus",
+  "name": "ride-status",
   "template": "{\"type\":\"Card\",\"size\":\"sm\",\"children\":[{\"type\":\"Title\",\"value\":\"1 min\",\"size\":\"xl\",\"children\":[]},{\"type\":\"Row\",\"align\":\"center\",\"children\":[{\"type\":\"Col\",\"minWidth\":\"auto\",\"children\":[{\"type\":\"Caption\",\"value\":\"Pick up\",\"children\":[]},{\"type\":\"Text\",\"value\":\"1008 Mission St\",\"truncate\":true,\"children\":[]}]},{\"type\":\"Spacer\",\"children\":[]},{\"type\":\"Col\",\"align\":\"end\",\"children\":[{\"type\":\"Caption\",\"value\":\"Driver\",\"children\":[]},{\"type\":\"Text\",\"value\":\"Jonathan\",\"children\":[]}]},{\"type\":\"Image\",\"src\":\"https://cdn.openai.com/API/storybook/driver.png\",\"size\":40,\"radius\":\"full\",\"children\":[]}]}]}",
   "jsonSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",

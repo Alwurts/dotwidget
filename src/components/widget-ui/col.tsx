@@ -117,8 +117,14 @@ function Col({
 	// Handle flex
 	const flexStyle = flex ? { flex: flex } : {};
 
-	// Handle gap
-	const gapStyle = gap ? { gap: gap } : {};
+	// Handle gap - convert number to rem, use string as-is, or use default
+	const gapValue =
+		gap !== undefined
+			? typeof gap === "number"
+				? `${gap * 0.25}rem`
+				: gap
+			: "0.5rem"; // Default gap
+	const gapStyle = { gap: gapValue };
 
 	// Handle border radius
 	const radiusStyle = radius ? { borderRadius: radius } : {};

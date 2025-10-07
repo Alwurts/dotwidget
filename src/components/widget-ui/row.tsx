@@ -117,8 +117,14 @@ function Row({
 	// Handle flex
 	const flexStyle = flex ? { flex: flex } : {};
 
-	// Handle gap
-	const gapStyle = gap ? { gap: gap } : {};
+	// Handle gap - default to spacing unit 2 (0.5rem / 8px) if not specified
+	const gapValue =
+		gap !== undefined
+			? typeof gap === "number"
+				? `${gap * 0.25}rem`
+				: gap
+			: "0.5rem"; // Default gap
+	const gapStyle = { gap: gapValue };
 
 	// Handle border radius
 	const radiusStyle = radius ? { borderRadius: radius } : {};

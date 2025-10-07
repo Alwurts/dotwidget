@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "name": "Player Card",
+  "name": "player-card",
   "template": "{\"type\":\"Card\",\"size\":\"md\",\"theme\":\"dark\",\"padding\":8,\"background\":\"url(https://ik.imagekit.io/m998roxrr/footballfroge.png) no-repeat center / cover\",\"children\":[{\"type\":\"Row\",\"align\":\"center\",\"children\":[{\"type\":\"Box\",\"width\":\"40%\",\"minHeight\":160,\"children\":[]},{\"type\":\"Col\",\"flex\":\"auto\",\"children\":[{\"type\":\"Title\",\"value\":{{ ((name ~ \" (#\" ~ number ~ \")\")) | tojson }},\"size\":\"xl\",\"color\":\"white\",\"weight\":\"normal\",\"children\":[]},{\"type\":\"Row\",\"children\":[{%- set _c -%}{%-for item in stats -%},{\"type\":\"Col\",\"flex\":1,\"gap\":0,\"children\":[{\"type\":\"Text\",\"value\":{{ (item.value) | tojson }},\"weight\":\"semibold\",\"children\":[]},{\"type\":\"Caption\",\"value\":{{ (item.label) | tojson }},\"color\":{{ (accent) | tojson }},\"children\":[]}]}{%-endfor-%}{%- endset -%}{{- (_c[1:] if _c and _c[0] == ',' else _c) -}}]}]}]}]}",
   "jsonSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",

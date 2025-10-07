@@ -8,7 +8,20 @@ import { cn } from "@/lib/utils";
 // - TextAlign: 'start' | 'center' | 'end' - text alignment options
 // - ThemeColor: {dark: string; light: string} - theme-aware colors
 
-const captionVariants = cva("text-muted-foreground", {
+// Semantic color name mapping to Tailwind classes
+const colorClassMap: Record<string, string> = {
+	prose: "text-gray-900",
+	primary: "text-gray-900",
+	emphasis: "text-gray-950",
+	secondary: "text-gray-500",
+	tertiary: "text-gray-400",
+	success: "text-green-600",
+	warning: "text-orange-600",
+	danger: "text-red-600",
+	white: "text-white",
+};
+
+const captionVariants = cva("", {
 	variants: {
 		size: {
 			sm: "text-xs",
@@ -50,11 +63,24 @@ function Caption({
 	maxLines, // number | undefined
 	...restOfProps
 }: Widgets.Caption) {
-	const customColor = color
-		? typeof color === "string"
-			? { color: color }
-			: {}
-		: {};
+	// Handle custom color - map semantic names to classes or use as CSS value
+	let colorClass = "";
+	let customColor = {};
+
+	if (color) {
+		if (typeof color === "string") {
+			// Check if it's a semantic color name
+			if (colorClassMap[color]) {
+				colorClass = colorClassMap[color];
+			} else {
+				// Otherwise treat as CSS color value
+				customColor = { color: color };
+			}
+		} else {
+			// ThemeColor object - use light theme for now
+			customColor = { color: color.light };
+		}
+	}
 
 	const style: React.CSSProperties = {
 		...customColor,
@@ -78,6 +104,7 @@ function Caption({
 					textAlign: textAlign,
 					truncate: truncate,
 				}),
+				colorClass,
 			)}
 			style={style}
 		>
