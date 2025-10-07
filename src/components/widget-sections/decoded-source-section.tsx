@@ -8,6 +8,8 @@ import {
 	CardHeader,
 	CardTitle,
 } from "../ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+import { WidgetRenderer } from "../widget-ui-renderer";
 
 interface DecodedSourceSectionProps {
 	encodedWidget: string;
@@ -46,24 +48,35 @@ function decodeBase64(str: string): string {
 function parseDecodedContent(
 	decodedString: string,
 	originalString: string,
-): { view?: string; isJSON: boolean } {
+): { view?: string; isJSON: boolean; isJSX: boolean } {
 	// First, check if the original string looks like JSX/HTML (contains angle brackets)
 	if (originalString.includes("<") && originalString.includes(">")) {
 		console.log("Detected JSX/HTML in original string, displaying directly");
-		return { view: originalString, isJSON: false };
+		return { view: originalString, isJSON: false, isJSX: true };
 	}
 
 	try {
 		// Try to parse as JSON first
 		const parsed = JSON.parse(decodedString);
 		if (parsed && typeof parsed === "object" && "view" in parsed) {
-			return { view: parsed.view, isJSON: true };
+			// Check if the view content contains JSX tags
+			const viewContent = parsed.view;
+			const hasJSX =
+				typeof viewContent === "string" &&
+				viewContent.includes("<") &&
+				viewContent.includes(">");
+			return { view: viewContent, isJSON: true, isJSX: hasJSX };
 		}
 		// If it's valid JSON but doesn't have view, return the JSON string
-		return { view: JSON.stringify(parsed, null, 2), isJSON: true };
+		return {
+			view: JSON.stringify(parsed, null, 2),
+			isJSON: true,
+			isJSX: false,
+		};
 	} catch {
 		// If not JSON, treat as plain text (likely JSX)
-		return { view: decodedString, isJSON: false };
+		const hasJSX = decodedString.includes("<") && decodedString.includes(">");
+		return { view: decodedString, isJSON: false, isJSX: hasJSX };
 	}
 }
 
@@ -71,10 +84,17 @@ export default function DecodedSourceSection({
 	encodedWidget,
 }: DecodedSourceSectionProps) {
 	const decodedString = decodeBase64(encodedWidget);
-	const { view: content, isJSON } = parseDecodedContent(
-		decodedString,
-		encodedWidget,
-	);
+	const {
+		view: content,
+		isJSON,
+		isJSX,
+	} = parseDecodedContent(decodedString, encodedWidget);
+
+	// Handler for widget interactions
+	const handleWidgetInteraction = (widgetId: string, payload: string) => {
+		console.log("Widget interaction:", { widgetId, payload });
+		// You can extend this to handle specific widget interactions as needed
+	};
 
 	return (
 		<Card>
@@ -89,7 +109,29 @@ export default function DecodedSourceSection({
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<CodeEditor content={content || ""} isJSON={isJSON} />
+				<Tabs defaultValue="code" className="w-full">
+					<TabsList className="grid w-full grid-cols-2">
+						<TabsTrigger value="code">Code</TabsTrigger>
+						<TabsTrigger value="preview">Preview</TabsTrigger>
+					</TabsList>
+					<TabsContent value="code" className="mt-4">
+						<CodeEditor content={content || ""} isJSON={isJSON} />
+					</TabsContent>
+					<TabsContent value="preview" className="mt-4">
+						{content && isJSX ? (
+							<div className="border rounded-lg p-4 bg-muted/20">
+								<WidgetRenderer
+									jsxString={content}
+									onWidgetInteraction={handleWidgetInteraction}
+								/>
+							</div>
+						) : (
+							<div className="flex items-center justify-center h-32 text-muted-foreground">
+								<p>This is not a valid JSX or HTML content.</p>
+							</div>
+						)}
+					</TabsContent>
+				</Tabs>
 			</CardContent>
 		</Card>
 	);

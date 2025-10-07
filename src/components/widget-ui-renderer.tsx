@@ -2,6 +2,7 @@
 
 import { Component, memo, type ReactNode, useCallback, useMemo } from "react";
 import JsxParser from "react-jsx-parser";
+import Widgets from "@/components/widget-ui";
 
 // Error boundary component for catching widget rendering errors
 class WidgetErrorBoundary extends Component<
@@ -167,12 +168,20 @@ export const WidgetRenderer = memo(function WidgetRenderer({
 		[displayData, widgetInteractionCallback],
 	);
 
+	console.log("jsxString", jsxString);
+
 	return (
 		<WidgetErrorBoundary
 			onError={onError}
 			onWidgetInteraction={onWidgetInteraction}
 		>
-			<JsxParser blacklistedAttrs={[]} bindings={bindings} jsx={jsxString} />
+			<JsxParser
+				blacklistedAttrs={[]}
+				bindings={bindings}
+				jsx={jsxString}
+				// @ts-expect-error - We need to use the Widgets object to pass the components to the JsxParser
+				components={{ ...Widgets }}
+			/>
 		</WidgetErrorBoundary>
 	);
 });

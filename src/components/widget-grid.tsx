@@ -39,6 +39,7 @@ export default function WidgetGrid({
 						key={widget.name}
 						name={widget.name}
 						version={widget.version}
+						outputJsonPreview={widget.outputJsonPreview}
 						onClick={() => onWidgetSelect(widget)}
 						isSelected={selectedWidget?.name === widget.name}
 					/>
