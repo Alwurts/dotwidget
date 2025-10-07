@@ -1,3 +1,6 @@
+import { Badge } from "./ui/badge";
+import { Card, CardContent } from "./ui/card";
+
 interface WidgetCardProps {
 	name: string;
 	version: string;
@@ -12,28 +15,15 @@ export default function WidgetCard({
 	isSelected = false,
 }: WidgetCardProps) {
 	return (
-		<button
-			type="button"
+		<Card
+			className={`cursor-pointer transition-all duration-200 hover:shadow-lg hover:scale-105 active:scale-95 ${
+				isSelected ? "ring-2 ring-blue-500 shadow-lg" : ""
+			}`}
 			onClick={onClick}
-			className={`
-				group relative p-6 rounded-lg border-2 transition-all duration-200
-				hover:shadow-lg hover:scale-105 active:scale-95
-				${
-					isSelected
-						? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-lg"
-						: "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-300 dark:hover:border-blue-600"
-				}
-			`}
 		>
-			<div className="flex flex-col items-center justify-center min-h-[120px] gap-3">
+			<CardContent className="flex flex-col items-center justify-center min-h-[120px] gap-3 p-6">
 				{/* Icon */}
-				<div
-					className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
-						isSelected
-							? "bg-blue-500 text-white"
-							: "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 group-hover:bg-blue-100 dark:group-hover:bg-blue-800"
-					}`}
-				>
+				<div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
 					<svg
 						className="w-6 h-6"
 						fill="none"
@@ -53,28 +43,19 @@ export default function WidgetCard({
 
 				{/* Widget Name */}
 				<div className="text-center">
-					<h3
-						className={`font-semibold text-lg mb-1 ${
-							isSelected
-								? "text-blue-900 dark:text-blue-100"
-								: "text-slate-900 dark:text-white"
-						}`}
-					>
-						{name}
-					</h3>
-					<p className="text-xs text-slate-500 dark:text-slate-400">
+					<h3 className="font-semibold text-lg mb-1">{name}</h3>
+					<Badge variant="secondary" className="text-xs">
 						v{version}
-					</p>
+					</Badge>
 				</div>
 
 				{/* Selected Indicator */}
 				{isSelected && (
-					<div className="absolute top-2 right-2">
-						<div className="w-3 h-3 bg-blue-500 rounded-full animate-pulse" />
-					</div>
+					<Badge variant="default" className="absolute top-2 right-2">
+						Selected
+					</Badge>
 				)}
-			</div>
-		</button>
+			</CardContent>
+		</Card>
 	);
 }
-

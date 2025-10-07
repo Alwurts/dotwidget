@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import WidgetGrid from "@/components/widget-grid";
 import WidgetExplorer from "@/components/widget-explorer";
+import WidgetGrid from "@/components/widget-grid";
 import { getAllWidgets } from "@/lib/load-all-widgets";
 
 interface Widget {
@@ -46,13 +46,15 @@ export default function Home() {
 							ChatKit Widget Explorer
 						</h1>
 						<p className="text-xl text-slate-700 dark:text-slate-300 leading-relaxed mb-8">
-							Explore OpenAI's ChatKit widgets - interactive UI components for conversational interfaces.
-							Select any widget below to see its structure, schema, and implementation details.
+							Explore OpenAI's ChatKit widgets - interactive UI components for
+							conversational interfaces. Select any widget below to see its
+							structure, schema, and implementation details.
 						</p>
 						<div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6 mb-8">
 							<p className="text-blue-800 dark:text-blue-200 mb-4">
-								💡 <strong>What are .widget files?</strong> They are JSON-based configuration files that define
-								interactive UI components rendered server-side by ChatKit. Each widget contains templates,
+								💡 <strong>What are .widget files?</strong> They are JSON-based
+								configuration files that define interactive UI components
+								rendered server-side by ChatKit. Each widget contains templates,
 								schemas, and pre-rendered previews.
 							</p>
 							<a

@@ -18,4 +18,3 @@ declare module "*.widget" {
 	const value: Widget;
 	export default value;
 }
-

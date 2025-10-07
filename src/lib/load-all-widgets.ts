@@ -1,6 +1,6 @@
 /**
  * Helper to load all widgets from the widgets folder.
- * 
+ *
  * Usage:
  * import { getAllWidgets } from '@/lib/loadAllWidgets';
  * const widgets = getAllWidgets();
@@ -40,4 +40,3 @@ export const getAllWidgets = () => {
 export const getWidgetByName = (name: string) => {
 	return getAllWidgets().find((widget) => widget.name === name);
 };
-

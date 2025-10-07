@@ -1,4 +1,11 @@
-import WidgetSection from "../widget-section";
+import CodeEditor from "../code-editor";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "../ui/card";
 
 interface FullWidgetSectionProps {
 	widget: {
@@ -17,12 +24,20 @@ export default function FullWidgetSection({ widget }: FullWidgetSectionProps) {
 	};
 
 	return (
-		<WidgetSection
-			title="Complete Widget JSON"
-			description="The full widget file contents with all fields: version, name, template, schema, preview, and encoded source"
-			content={formatJSON(widget)}
-			icon="📦"
-			colorClass="blue"
-		/>
+		<Card>
+			<CardHeader>
+				<CardTitle className="flex items-center gap-3">
+					<span className="text-2xl">📦</span>
+					Complete Widget JSON
+				</CardTitle>
+				<CardDescription>
+					The full widget file contents with all fields: version, name,
+					template, schema, preview, and encoded source
+				</CardDescription>
+			</CardHeader>
+			<CardContent>
+				<CodeEditor content={formatJSON(widget)} />
+			</CardContent>
+		</Card>
 	);
 }

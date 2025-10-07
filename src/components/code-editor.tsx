@@ -5,26 +5,35 @@ import { EditorState } from "@codemirror/state";
 import { basicSetup, EditorView } from "codemirror";
 import { useEffect, useRef } from "react";
 
-interface JsonViewerProps {
-	data: unknown;
-	className?: string;
+interface CodeEditorProps {
+	content: string;
+	isJSON?: boolean;
+	editable?: boolean;
+	height?: string;
+	fontSize?: string;
 }
 
-export default function JsonViewer({ data, className }: JsonViewerProps) {
+export default function CodeEditor({
+	content,
+	isJSON = true,
+	editable = false,
+	height = "400px",
+	fontSize = "13px",
+}: CodeEditorProps) {
 	const editorRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
 		if (editorRef.current && !editorRef.current.querySelector(".cm-editor")) {
 			const startState = EditorState.create({
-				doc: JSON.stringify(data, null, 2),
+				doc: content,
 				extensions: [
 					basicSetup,
-					json(),
-					EditorView.editable.of(false), // Read-only
+					isJSON ? json() : [],
+					EditorView.editable.of(editable),
 					EditorView.theme({
 						"&": {
-							height: "600px",
-							fontSize: "14px",
+							height,
+							fontSize,
 						},
 						".cm-scroller": {
 							fontFamily:
@@ -43,12 +52,12 @@ export default function JsonViewer({ data, className }: JsonViewerProps) {
 				view.destroy();
 			};
 		}
-	}, [data]);
+	}, [content, isJSON, editable, height, fontSize]);
 
 	return (
 		<div
 			ref={editorRef}
-			className={`border border-slate-200 dark:border-slate-600 rounded-lg overflow-hidden bg-white dark:bg-slate-800 ${className}`}
+			className="border border-slate-200 dark:border-slate-600 rounded-lg overflow-hidden"
 		/>
 	);
 }

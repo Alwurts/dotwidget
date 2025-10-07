@@ -1,3 +1,4 @@
+import { Separator } from "./ui/separator";
 import WidgetCard from "./widget-card";
 
 interface Widget {
@@ -21,16 +22,16 @@ export default function WidgetGrid({
 	onWidgetSelect,
 }: WidgetGridProps) {
 	return (
-		<div className="mb-12">
-			<div className="mb-8">
-				<h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-3">
-					Available Widgets
-				</h2>
-				<p className="text-slate-600 dark:text-slate-300">
+		<div className="mb-12 space-y-6">
+			<div className="space-y-2">
+				<h2 className="text-3xl font-bold tracking-tight">Available Widgets</h2>
+				<p className="text-muted-foreground">
 					Click on any widget to explore its structure, schema, and
 					implementation details
 				</p>
 			</div>
+
+			<Separator />
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
 				{widgets.map((widget) => (
@@ -46,4 +47,3 @@ export default function WidgetGrid({
 		</div>
 	);
 }
-
