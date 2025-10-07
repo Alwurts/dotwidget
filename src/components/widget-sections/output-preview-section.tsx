@@ -2,6 +2,10 @@
 
 import CodeEditor from "../code-editor";
 import {
+	type JsonWidgetNode,
+	JsonWidgetRenderer,
+} from "../json-widget-renderer";
+import {
 	Card,
 	CardContent,
 	CardDescription,
@@ -9,10 +13,6 @@ import {
 	CardTitle,
 } from "../ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
-import {
-	JsonWidgetRenderer,
-	type JsonWidgetNode,
-} from "../json-widget-renderer";
 
 interface OutputPreviewSectionProps {
 	outputJsonPreview: unknown;

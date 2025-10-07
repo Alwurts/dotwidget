@@ -2,6 +2,12 @@ import type { Widgets } from "@openai/chatkit-react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+// ChatKit Shared Types Used:
+// - BaseTextProps: common text properties (value, color, weight, textAlign, truncate, maxLines)
+// - TextSize: 'xs' | 'sm' | 'md' | 'lg' | 'xl' - text sizing variants
+// - TextAlign: 'start' | 'center' | 'end' - text alignment options
+// - ThemeColor: {dark: string; light: string} - theme-aware colors
+
 const textVariants = cva(
 	// Base styles
 	"",
@@ -54,27 +60,41 @@ const textVariants = cva(
 	},
 );
 
-function Text(props: Widgets.TextComponent) {
+function Text({
+	type: _type, // 'Text'
+	value, // string - from BaseTextProps
+	streaming, // boolean | undefined
+	italic, // boolean | undefined
+	lineThrough, // boolean | undefined
+	width, // number | string | undefined
+	size, // TextSize | undefined - ChatKit shared type: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+	minLines, // number | undefined
+	editable, // false | { name: string; autoFocus?: boolean; autoSelect?: boolean; autoComplete?: string; pattern?: string; placeholder?: string; required?: boolean; } | undefined
+	color, // string | ThemeColor | undefined - ChatKit ThemeColor: {dark: string; light: string}
+	weight, // 'normal' | 'medium' | 'semibold' | 'bold' | undefined - from BaseTextProps
+	textAlign, // TextAlign | undefined - ChatKit shared type: 'start' | 'center' | 'end'
+	truncate, // boolean | undefined - from BaseTextProps
+	maxLines, // number | undefined - from BaseTextProps
+	...restOfProps
+}: Widgets.TextComponent) {
 	// Handle custom color
-	const customColor = props.color
-		? typeof props.color === "string"
-			? { color: props.color }
-			: { color: props.color.light }
+	const customColor = color
+		? typeof color === "string"
+			? { color: color }
+			: { color: color.light }
 		: {};
 
 	// Handle width
-	const widthStyle = props.width ? { width: props.width } : {};
+	const widthStyle = width ? { width: width } : {};
 
 	// Handle minLines (approximating with line-height)
-	const minLinesStyle = props.minLines
-		? { minHeight: `${props.minLines * 1.5}em` }
-		: {};
+	const minLinesStyle = minLines ? { minHeight: `${minLines * 1.5}em` } : {};
 
 	// Handle maxLines
-	const maxLinesStyle = props.maxLines
+	const maxLinesStyle = maxLines
 		? {
 				display: "-webkit-box",
-				WebkitLineClamp: props.maxLines,
+				WebkitLineClamp: maxLines,
 				WebkitBoxOrient: "vertical" as const,
 				overflow: "hidden",
 			}
@@ -82,13 +102,13 @@ function Text(props: Widgets.TextComponent) {
 
 	const baseClasses = cn(
 		textVariants({
-			size: props.size,
-			weight: props.weight,
-			textAlign: props.textAlign,
-			italic: props.italic,
-			lineThrough: props.lineThrough,
-			truncate: props.truncate,
-			streaming: props.streaming,
+			size: size,
+			weight: weight,
+			textAlign: textAlign,
+			italic: italic,
+			lineThrough: lineThrough,
+			truncate: truncate,
+			streaming: streaming,
 		}),
 	);
 
@@ -99,24 +119,25 @@ function Text(props: Widgets.TextComponent) {
 		...maxLinesStyle,
 	};
 
-	if (props.editable) {
+	if (editable) {
 		return (
 			<textarea
+				{...restOfProps}
 				className={baseClasses}
 				style={baseStyles}
-				defaultValue={props.value}
-				placeholder={props.editable.placeholder}
-				required={props.editable.required}
+				defaultValue={value}
+				placeholder={editable.placeholder}
+				required={editable.required}
 				// biome-ignore lint/a11y/noAutofocus: Widget components may need autofocus for specific interactions
-				autoFocus={props.editable.autoFocus}
-				name={props.editable.name}
+				autoFocus={editable.autoFocus}
+				name={editable.name}
 			/>
 		);
 	}
 
 	return (
-		<span className={baseClasses} style={baseStyles}>
-			{props.value}
+		<span {...restOfProps} className={baseClasses} style={baseStyles}>
+			{value}
 		</span>
 	);
 }

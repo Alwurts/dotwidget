@@ -33,7 +33,10 @@ function renderJsonNode(
 	if (!Component) {
 		console.warn(`Unknown component type: ${type}`);
 		return (
-			<div key={index} className="p-2 border border-red-200 bg-red-50 text-red-800 rounded text-sm">
+			<div
+				key={index}
+				className="p-2 border border-red-200 bg-red-50 text-red-800 rounded text-sm"
+			>
 				Unknown component: {type}
 			</div>
 		);
@@ -57,7 +60,7 @@ function renderJsonNode(
 
 	// Render the component with its props and children
 	return (
-        // @ts-expect-error - We need to use the Component to render the children
+		// @ts-expect-error - We need to use the Component to render the children
 		<Component key={index} {...enhancedProps}>
 			{renderedChildren}
 		</Component>
@@ -87,4 +90,3 @@ export const JsonWidgetRenderer = memo(function JsonWidgetRenderer({
 
 	return <>{renderJsonNode(jsonStructure, 0, onWidgetInteraction)}</>;
 });
-

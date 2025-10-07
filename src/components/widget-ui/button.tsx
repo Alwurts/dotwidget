@@ -2,6 +2,12 @@ import type { Widgets } from "@openai/chatkit-react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+// ChatKit Shared Types Used:
+// - WidgetIcon: union of all supported icon names - comprehensive icon set
+// - ActionConfig: {type: string; payload?: Record<string, unknown>} - action configuration
+// - ControlVariant: 'solid' | 'soft' | 'outline' | 'ghost' - control styling variants
+// - ControlSize: size variant unions - control sizing options
+
 const buttonVariants = cva(
 	// Base styles
 	"inline-flex items-center justify-center gap-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
@@ -260,33 +266,51 @@ const iconSizeMap = {
 	"2xl": "w-8 h-8",
 };
 
-function Button(props: Widgets.Button) {
-	const iconSizeClass = iconSizeMap[props.iconSize || "md"];
+function Button({
+	type: _type, // 'Button'
+	submit, // boolean | undefined
+	label, // string | undefined
+	onClickAction: _onClickAction, // ActionConfig | undefined - ChatKit shared type: {type: string; payload?: Record<string, unknown>}
+	iconStart, // WidgetIcon | undefined - ChatKit shared type: union of all supported icon names
+	iconEnd, // WidgetIcon | undefined - ChatKit shared type: union of all supported icon names
+	style, // 'primary' | 'secondary' | undefined
+	iconSize, // 'sm' | 'md' | 'lg' | 'xl' | '2xl' | undefined
+	color, // 'primary' | 'secondary' | 'info' | 'discovery' | 'success' | 'caution' | 'warning' | 'danger' | undefined
+	variant, // ControlVariant | undefined - ChatKit shared type: 'solid' | 'soft' | 'outline' | 'ghost'
+	size, // ControlSize | undefined - ChatKit shared type: size variants
+	pill, // boolean | undefined
+	uniform, // boolean | undefined
+	block, // boolean | undefined
+	disabled, // boolean | undefined
+	...restOfProps
+}: Widgets.Button) {
+	const iconSizeClass = iconSizeMap[iconSize || "md"];
 
 	return (
 		<button
-			type={props.submit ? "submit" : "button"}
-			disabled={props.disabled}
+			{...restOfProps}
+			type={submit ? "submit" : "button"}
+			disabled={disabled}
 			className={cn(
 				buttonVariants({
-					variant: props.variant,
-					color: props.color,
-					size: props.size,
-					pill: props.pill,
-					uniform: props.uniform,
-					block: props.block,
+					variant: variant,
+					color: color,
+					size: size,
+					pill: pill,
+					uniform: uniform,
+					block: block,
 				}),
 			)}
 		>
-			{props.iconStart && (
+			{iconStart && (
 				<span className={cn("inline-flex items-center", iconSizeClass)}>
-					{props.iconStart}
+					{iconStart}
 				</span>
 			)}
-			{props.label}
-			{props.iconEnd && (
+			{label}
+			{iconEnd && (
 				<span className={cn("inline-flex items-center", iconSizeClass)}>
-					{props.iconEnd}
+					{iconEnd}
 				</span>
 			)}
 		</button>

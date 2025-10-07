@@ -1,8 +1,11 @@
 "use client";
 
+import {
+	type JsonWidgetNode,
+	JsonWidgetRenderer,
+} from "./json-widget-renderer";
 import { Badge } from "./ui/badge";
 import { Card, CardContent } from "./ui/card";
-import { JsonWidgetRenderer, type JsonWidgetNode } from "./json-widget-renderer";
 
 interface WidgetCardProps {
 	name: string;

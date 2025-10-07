@@ -2,6 +2,11 @@ import type { Widgets } from "@openai/chatkit-react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+// ChatKit Shared Types Used:
+// - ActionConfig: {type: string; payload?: Record<string, unknown>} - action configuration
+// - ControlVariant: 'solid' | 'soft' | 'outline' | 'ghost' - control styling variants
+// - ControlSize: size variant unions - control sizing options
+
 const selectVariants = cva(
 	"inline-flex items-center justify-between border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-background",
 	{
@@ -41,34 +46,49 @@ const selectVariants = cva(
 	},
 );
 
-function Select(props: Widgets.Select) {
+function Select({
+	type: _type, // 'Select'
+	name, // string
+	options, // { value: string; label: string }[]
+	onChangeAction: _onChangeAction, // ActionConfig | undefined
+	placeholder, // string | undefined
+	defaultValue, // string | undefined
+	variant, // ControlVariant | undefined
+	size, // ControlSize | undefined
+	pill, // boolean | undefined
+	block, // boolean | undefined
+	clearable, // boolean | undefined
+	disabled, // boolean | undefined
+	...restOfProps
+}: Widgets.Select) {
 	const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-		if (props.onChangeAction) {
-			console.log("Select changed:", e.target.value, props.onChangeAction);
+		if (_onChangeAction) {
+			console.log("Select changed:", e.target.value, _onChangeAction);
 		}
 	};
 
 	return (
 		<select
-			name={props.name}
-			defaultValue={props.defaultValue}
-			disabled={props.disabled}
+			{...restOfProps}
+			name={name}
+			defaultValue={defaultValue}
+			disabled={disabled}
 			onChange={handleChange}
 			className={cn(
 				selectVariants({
-					variant: props.variant,
-					size: props.size,
-					pill: props.pill,
-					block: props.block,
+					variant: variant,
+					size: size,
+					pill: pill,
+					block: block,
 				}),
 			)}
 		>
-			{props.placeholder && (
+			{placeholder && (
 				<option value="" disabled>
-					{props.placeholder}
+					{placeholder}
 				</option>
 			)}
-			{props.options.map((option) => (
+			{options.map((option) => (
 				<option key={option.value} value={option.value}>
 					{option.label}
 				</option>
@@ -78,4 +98,3 @@ function Select(props: Widgets.Select) {
 }
 
 export { Select, selectVariants };
-

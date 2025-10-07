@@ -3,6 +3,16 @@ import { cva } from "class-variance-authority";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+// ChatKit Shared Types Used:
+// - ActionConfig: {type: string; payload?: Record<string, unknown>} - action configuration
+// - BoxBaseProps: extends BlockProps with layout properties (alignment, justification, etc.)
+// - BlockProps: common block-level properties (width, height, margin, etc.)
+// - ThemeColor: {dark: string; light: string} - theme-aware colors
+// - Spacing: {top?, right?, bottom?, left?, x?, y?} - flexible spacing object
+// - Alignment: 'start' | 'center' | 'end' | 'baseline' | 'stretch' - flex alignment
+// - Justification: flex justify-content values - flex justification
+// - RadiusValue: border radius size variants - border radius values
+
 const formVariants = cva(
 	// Base styles
 	"flex",
@@ -43,72 +53,99 @@ const formVariants = cva(
 	},
 );
 
-function Form(props: Widgets.Form) {
+function Form({
+	type: _type, // 'Form'
+	onSubmitAction: _onSubmitAction, // ActionConfig | undefined
+	direction, // 'row' | 'col' | undefined
+	children, // WidgetComponent[] | undefined
+	align, // Alignment | undefined
+	justify, // Justification | undefined
+	wrap, // 'nowrap' | 'wrap' | 'wrap-reverse' | undefined
+	flex, // number | string | undefined
+	gap, // number | string | undefined
+	padding, // number | string | Spacing | undefined
+	border, // number | Border | Borders | undefined
+	background, // string | ThemeColor | undefined
+	height, // number | string | undefined
+	width, // number | string | undefined
+	size, // number | string | undefined
+	minHeight, // number | string | undefined
+	minWidth, // number | string | undefined
+	minSize, // number | string | undefined
+	maxHeight, // number | string | undefined
+	maxWidth, // number | string | undefined
+	maxSize, // number | string | undefined
+	aspectRatio, // number | string | undefined
+	radius, // RadiusValue | undefined
+	margin, // number | string | Spacing | undefined
+	...restOfProps
+}: Widgets.Form) {
 	// Handle custom background
-	const customBackground = props.background
-		? typeof props.background === "string"
-			? { background: props.background }
-			: { background: props.background.light }
+	const customBackground = background
+		? typeof background === "string"
+			? { background: background }
+			: { background: background.light }
 		: {};
 
 	// Handle custom padding
-	const customPadding = props.padding
-		? typeof props.padding === "number" || typeof props.padding === "string"
-			? { padding: props.padding }
+	const customPadding = padding
+		? typeof padding === "number" || typeof padding === "string"
+			? { padding: padding }
 			: {
-					paddingTop: props.padding.top || props.padding.y,
-					paddingRight: props.padding.right || props.padding.x,
-					paddingBottom: props.padding.bottom || props.padding.y,
-					paddingLeft: props.padding.left || props.padding.x,
+					paddingTop: padding.top || padding.y,
+					paddingRight: padding.right || padding.x,
+					paddingBottom: padding.bottom || padding.y,
+					paddingLeft: padding.left || padding.x,
 				}
 		: {};
 
 	// Handle custom margin
-	const customMargin = props.margin
-		? typeof props.margin === "number" || typeof props.margin === "string"
-			? { margin: props.margin }
+	const customMargin = margin
+		? typeof margin === "number" || typeof margin === "string"
+			? { margin: margin }
 			: {
-					marginTop: props.margin.top || props.margin.y,
-					marginRight: props.margin.right || props.margin.x,
-					marginBottom: props.margin.bottom || props.margin.y,
-					marginLeft: props.margin.left || props.margin.x,
+					marginTop: margin.top || margin.y,
+					marginRight: margin.right || margin.x,
+					marginBottom: margin.bottom || margin.y,
+					marginLeft: margin.left || margin.x,
 				}
 		: {};
 
 	// Handle dimensions
 	const dimensions = {
-		...(props.width && { width: props.width }),
-		...(props.height && { height: props.height }),
-		...(props.minWidth && { minWidth: props.minWidth }),
-		...(props.minHeight && { minHeight: props.minHeight }),
-		...(props.maxWidth && { maxWidth: props.maxWidth }),
-		...(props.maxHeight && { maxHeight: props.maxHeight }),
-		...(props.aspectRatio && { aspectRatio: props.aspectRatio }),
+		...(width && { width: width }),
+		...(height && { height: height }),
+		...(minWidth && { minWidth: minWidth }),
+		...(minHeight && { minHeight: minHeight }),
+		...(maxWidth && { maxWidth: maxWidth }),
+		...(maxHeight && { maxHeight: maxHeight }),
+		...(aspectRatio && { aspectRatio: aspectRatio }),
 	};
 
 	// Handle flex
-	const flexStyle = props.flex ? { flex: props.flex } : {};
+	const flexStyle = flex ? { flex: flex } : {};
 
 	// Handle gap
-	const gapStyle = props.gap ? { gap: props.gap } : {};
+	const gapStyle = gap ? { gap: gap } : {};
 
 	// Handle border radius
-	const radiusStyle = props.radius ? { borderRadius: props.radius } : {};
+	const radiusStyle = radius ? { borderRadius: radius } : {};
 
 	const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		// Handle form submission - this would typically be handled by the widget renderer
-		console.log("Form submitted:", props.onSubmitAction);
+		console.log("Form submitted:", _onSubmitAction);
 	};
 
 	return (
 		<form
+			{...restOfProps}
 			className={cn(
 				formVariants({
-					direction: props.direction,
-					align: props.align,
-					justify: props.justify,
-					wrap: props.wrap,
+					direction: direction,
+					align: align,
+					justify: justify,
+					wrap: wrap,
 				}),
 			)}
 			style={{
@@ -122,7 +159,7 @@ function Form(props: Widgets.Form) {
 			}}
 			onSubmit={handleSubmit}
 		>
-			{props.children as ReactNode}
+			{children as ReactNode}
 		</form>
 	);
 }

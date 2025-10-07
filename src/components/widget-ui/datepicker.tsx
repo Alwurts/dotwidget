@@ -2,6 +2,11 @@ import type { Widgets } from "@openai/chatkit-react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+// ChatKit Shared Types Used:
+// - ActionConfig: {type: string; payload?: Record<string, unknown>} - action configuration
+// - ControlVariant: 'solid' | 'soft' | 'outline' | 'ghost' - control styling variants
+// - ControlSize: size variant unions - control sizing options
+
 const datePickerVariants = cva(
 	// Base styles
 	"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
@@ -42,28 +47,46 @@ const datePickerVariants = cva(
 	},
 );
 
-function DatePicker(props: Widgets.DatePicker) {
+function DatePicker({
+	type: _type, // 'DatePicker'
+	name, // string
+	onChangeAction: _onChangeAction, // ActionConfig | undefined
+	placeholder, // string | undefined
+	defaultValue, // string | undefined
+	min, // string | undefined
+	max, // string | undefined
+	variant, // ControlVariant | undefined
+	size, // ControlSize | undefined
+	side, // 'top' | 'bottom' | 'left' | 'right' | undefined
+	align, // 'start' | 'center' | 'end' | undefined
+	pill, // boolean | undefined
+	block, // boolean | undefined
+	clearable, // boolean | undefined
+	disabled, // boolean | undefined
+	...restOfProps
+}: Widgets.DatePicker) {
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		// Handle change action - this would typically be handled by the widget renderer
-		console.log("Date changed:", e.target.value, props.onChangeAction);
+		console.log("Date changed:", e.target.value, _onChangeAction);
 	};
 
 	return (
 		<input
+			{...restOfProps}
 			type="date"
-			name={props.name}
-			placeholder={props.placeholder}
-			defaultValue={props.defaultValue}
-			min={props.min}
-			max={props.max}
-			disabled={props.disabled}
-			required={!props.clearable}
+			name={name}
+			placeholder={placeholder}
+			defaultValue={defaultValue}
+			min={min}
+			max={max}
+			disabled={disabled}
+			required={!clearable}
 			className={cn(
 				datePickerVariants({
-					variant: props.variant,
-					size: props.size,
-					pill: props.pill,
-					block: props.block,
+					variant: variant,
+					size: size,
+					pill: pill,
+					block: block,
 				}),
 			)}
 			onChange={handleChange}

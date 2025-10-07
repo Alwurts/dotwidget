@@ -2,6 +2,12 @@ import type { Widgets } from "@openai/chatkit-react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+// ChatKit Shared Types Used:
+// - BaseTextProps: common text properties (value, color, weight, textAlign, truncate, maxLines)
+// - CaptionSize: 'sm' | 'md' | 'lg' - caption sizing variants
+// - TextAlign: 'start' | 'center' | 'end' - text alignment options
+// - ThemeColor: {dark: string; light: string} - theme-aware colors
+
 const captionVariants = cva("text-muted-foreground", {
 	variants: {
 		size: {
@@ -16,9 +22,9 @@ const captionVariants = cva("text-muted-foreground", {
 			bold: "font-bold",
 		},
 		textAlign: {
-			left: "text-left",
+			start: "text-start",
 			center: "text-center",
-			right: "text-right",
+			end: "text-end",
 		},
 		truncate: {
 			true: "truncate",
@@ -28,15 +34,25 @@ const captionVariants = cva("text-muted-foreground", {
 	defaultVariants: {
 		size: "md",
 		weight: "normal",
-		textAlign: "left",
+		textAlign: "start",
 		truncate: false,
 	},
 });
 
-function Caption(props: Widgets.Caption) {
-	const customColor = props.color
-		? typeof props.color === "string"
-			? { color: props.color }
+function Caption({
+	type: _type, // 'Caption'
+	size, // CaptionSize | undefined
+	value, // string
+	color, // string | ThemeColor | undefined
+	weight, // 'normal' | 'medium' | 'semibold' | 'bold' | undefined
+	textAlign, // TextAlign | undefined
+	truncate, // boolean | undefined
+	maxLines, // number | undefined
+	...restOfProps
+}: Widgets.Caption) {
+	const customColor = color
+		? typeof color === "string"
+			? { color: color }
 			: {}
 		: {};
 
@@ -45,29 +61,29 @@ function Caption(props: Widgets.Caption) {
 	};
 
 	// Handle maxLines with line-clamp
-	if (props.maxLines && props.maxLines > 0) {
+	if (maxLines && maxLines > 0) {
 		style.display = "-webkit-box";
-		style.WebkitLineClamp = props.maxLines;
+		style.WebkitLineClamp = maxLines;
 		style.WebkitBoxOrient = "vertical";
 		style.overflow = "hidden";
 	}
 
 	return (
 		<p
+			{...restOfProps}
 			className={cn(
 				captionVariants({
-					size: props.size,
-					weight: props.weight,
-					textAlign: props.textAlign,
-					truncate: props.truncate,
+					size: size,
+					weight: weight,
+					textAlign: textAlign,
+					truncate: truncate,
 				}),
 			)}
 			style={style}
 		>
-			{props.value}
+			{value}
 		</p>
 	);
 }
 
 export { Caption, captionVariants };
-

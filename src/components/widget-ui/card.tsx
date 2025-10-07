@@ -3,6 +3,12 @@ import { cva } from "class-variance-authority";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+// ChatKit Shared Types Used:
+// - ThemeColor: {dark: string; light: string} - theme-aware colors
+// - Spacing: {top?, right?, bottom?, left?, x?, y?} - flexible spacing object
+// - WidgetStatus: status indicator with text, icon, or favicon
+// - CardAction: {label: string; action: ActionConfig} - card action buttons
+
 const cardVariants = cva(
 	// Base styles
 	"rounded-lg border bg-card text-card-foreground shadow-sm",
@@ -31,87 +37,69 @@ const cardVariants = cva(
 	},
 );
 
-function Card(props: Widgets.Card) {
+function Card({
+	type: _type, // 'Card'
+	key, // string | undefined
+	asForm, // boolean | undefined
+	children, // WidgetComponent[]
+	background, // string | ThemeColor | undefined
+	size, // 'sm' | 'md' | 'lg' | 'full' | undefined
+	padding, // number | string | Spacing | undefined
+	status, // WidgetStatus | undefined
+	collapsed, // boolean | undefined
+	confirm: _confirm, // CardAction | undefined
+	cancel: _cancel, // CardAction | undefined
+	theme, // 'light' | 'dark' | undefined
+	...restOfProps
+}: Widgets.Card) {
 	// Handle custom background
-	const customBackground = props.background
-		? typeof props.background === "string"
-			? { background: props.background }
-			: props.theme === "dark"
-				? { background: props.background.dark }
-				: { background: props.background.light }
+	const customBackground = background
+		? typeof background === "string"
+			? { background: background }
+			: theme === "dark"
+				? { background: background.dark }
+				: { background: background.light }
 		: {};
 
 	// Handle custom padding override
-	const customPadding = props.padding
-		? typeof props.padding === "number" || typeof props.padding === "string"
-			? { padding: props.padding }
+	const customPadding = padding
+		? typeof padding === "number" || typeof padding === "string"
+			? { padding: padding }
 			: {
-					paddingTop: props.padding.top || props.padding.y,
-					paddingRight: props.padding.right || props.padding.x,
-					paddingBottom: props.padding.bottom || props.padding.y,
-					paddingLeft: props.padding.left || props.padding.x,
+					paddingTop: padding.top || padding.y,
+					paddingRight: padding.right || padding.x,
+					paddingBottom: padding.bottom || padding.y,
+					paddingLeft: padding.left || padding.x,
 				}
 		: {};
 
 	// Handle status indicator
-	const statusElement = props.status ? (
+	const statusElement = status ? (
 		<div className="flex items-center gap-2 px-3 py-2 text-sm border-b border-border bg-muted/50">
-			{"icon" in props.status && props.status.icon && (
-				<span className="inline-flex items-center w-4 h-4">
-					{props.status.icon}
-				</span>
+			{"icon" in status && status.icon && (
+				<span className="inline-flex items-center w-4 h-4">{status.icon}</span>
 			)}
-			{"favicon" in props.status && props.status.favicon && (
+			{"favicon" in status && status.favicon && (
 				// biome-ignore lint/performance/noImgElement: Prototype
 				<img
-					src={props.status.favicon}
+					src={status.favicon}
 					alt=""
 					className="w-4 h-4"
-					style={{ display: props.status.frame ? "inline-block" : "none" }}
+					style={{ display: status.frame ? "inline-block" : "none" }}
 				/>
 			)}
-			<span>{props.status.text}</span>
+			<span>{status.text}</span>
 		</div>
 	) : null;
 
-	// Handle action buttons
-	const actionButtons =
-		props.confirm || props.cancel ? (
-			<div className="flex items-center justify-end gap-2 px-3 py-2 border-t border-border bg-muted/50">
-				{props.cancel && (
-					<button
-						type="button"
-						className="px-3 py-1 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
-						onClick={() => {
-							// Handle cancel action - this would typically be handled by the widget renderer
-							console.log("Cancel action:", props.cancel?.action);
-						}}
-					>
-						{props.cancel.label}
-					</button>
-				)}
-				{props.confirm && (
-					<button
-						type="button"
-						className="px-3 py-1 text-sm bg-blue-600 text-white hover:bg-blue-700 rounded-md transition-colors"
-						onClick={() => {
-							// Handle confirm action - this would typically be handled by the widget renderer
-							console.log("Confirm action:", props.confirm?.action);
-						}}
-					>
-						{props.confirm.label}
-					</button>
-				)}
-			</div>
-		) : null;
-
 	const cardContent = (
 		<div
+			{...restOfProps}
 			className={cn(
 				cardVariants({
-					size: props.size,
-					theme: props.theme,
-					collapsed: props.collapsed,
+					size: size,
+					theme: theme,
+					collapsed: collapsed,
 				}),
 			)}
 			style={{
@@ -120,15 +108,14 @@ function Card(props: Widgets.Card) {
 			}}
 		>
 			{statusElement}
-			<div className={cn("flex flex-col gap-4", props.collapsed && "hidden")}>
-				{props.children as ReactNode}
+			<div className={cn("flex flex-col gap-4", collapsed && "hidden")}>
+				{children as ReactNode}
 			</div>
-			{actionButtons}
 		</div>
 	);
 
 	// Wrap in form if asForm is true
-	return props.asForm ? (
+	return asForm ? (
 		<form
 			onSubmit={(e) => {
 				e.preventDefault();

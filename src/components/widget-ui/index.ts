@@ -1,18 +1,18 @@
+import { Box } from "./box";
 import { Button } from "./button";
+import { Caption } from "./caption";
 import { Card } from "./card";
 import { Col } from "./col";
 import { DatePicker } from "./datepicker";
 import { Divider } from "./divider";
 import { Form } from "./form";
+import { Icon } from "./icon";
+import { Image } from "./image";
 import { Row } from "./row";
+import { Select } from "./select";
 import { Spacer } from "./spacer";
 import { Text } from "./text";
-import { Box } from "./box";
-import { Icon } from "./icon";
 import { Title } from "./title";
-import { Image } from "./image";
-import { Caption } from "./caption";
-import { Select } from "./select";
 
 const WidgetComponents = {
 	Button,
