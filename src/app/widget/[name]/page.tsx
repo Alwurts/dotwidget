@@ -37,7 +37,16 @@ export default function WidgetPage() {
 	const [jsxContent, setJsxContent] = useState("");
 
 	// State for editable JSON data
-	const [jsonData, setJsonData] = useState("{}");
+	const [jsonData, setJsonData] = useState(() => {
+		if (widget?.defaultState) {
+			return JSON.stringify(widget.defaultState, null, 2);
+		}
+		// Temporary: hardcode for testing
+		if (widget?.name === "create-task") {
+			return JSON.stringify({ title: "Design resizable popup mode" }, null, 2);
+		}
+		return "{}";
+	});
 
 	// Initialize JSX content when widget loads
 	useEffect(() => {
@@ -45,6 +54,16 @@ export default function WidgetPage() {
 			setJsxContent(widget.jsx);
 		}
 	}, [widget?.jsx]);
+
+	// Initialize JSON data when widget loads
+	useEffect(() => {
+		if (widget?.defaultState) {
+			setJsonData(JSON.stringify(widget.defaultState, null, 2));
+		} else if (widget && jsonData === "{}") {
+			// Keep existing data if widget doesn't have defaultState and we already have data
+			setJsonData("{}");
+		}
+	}, [widget, jsonData]);
 
 	const toggleSection = (section: keyof typeof visibleSections) => {
 		setVisibleSections((prev) => ({
@@ -245,6 +264,17 @@ export default function WidgetPage() {
 								editable={true}
 								onChange={setJsxContent}
 								onWidgetInteraction={handleWidgetInteraction}
+								displayData={
+									jsonData
+										? (() => {
+												try {
+													return JSON.parse(jsonData);
+												} catch {
+													return undefined;
+												}
+											})()
+										: undefined
+								}
 							/>
 						)}
 

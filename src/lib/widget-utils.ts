@@ -73,8 +73,8 @@ export function renderTemplateWithData(
 	try {
 		const nunjucks = require("nunjucks");
 
-		// Configure Nunjucks environment
-		const env = new nunjucks.Environment();
+		// Configure Nunjucks environment with autoescape disabled to prevent HTML entities
+		const env = new nunjucks.Environment(null, { autoescape: false });
 
 		// Add the tojson filter that converts values to JSON strings
 		env.addFilter("tojson", (value: unknown) => JSON.stringify(value));

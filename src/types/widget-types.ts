@@ -5,6 +5,7 @@ export interface Widget {
 	jsonSchema: unknown;
 	outputJsonPreview: unknown;
 	encodedWidget: string;
+	defaultState?: unknown;
 }
 
 export interface ParsedWidget extends Widget {

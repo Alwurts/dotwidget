@@ -16,6 +16,7 @@ interface CodeSectionProps {
 	editable?: boolean;
 	onChange?: (value: string) => void;
 	onWidgetInteraction?: (widgetId: string, payload: string) => void;
+	displayData?: Record<string, unknown>;
 }
 
 export default function CodeSection({
@@ -26,6 +27,7 @@ export default function CodeSection({
 	editable = false,
 	onChange,
 	onWidgetInteraction,
+	displayData,
 }: CodeSectionProps) {
 	const [copied, setCopied] = useState(false);
 	const [validation, setValidation] = useState<{
@@ -143,6 +145,7 @@ export default function CodeSection({
 						) : contentType === "jsx" ? (
 							<WidgetRenderer
 								jsxString={content}
+								displayData={displayData}
 								onWidgetInteraction={onWidgetInteraction || (() => {})}
 							/>
 						) : null}

@@ -74,8 +74,10 @@ function processJsxElement(node: t.JSXElement): JsonNode {
 		}
 	}
 
-	// Add children last to ensure proper ordering
-	jsonNode.children = children;
+	// Add children last to ensure proper ordering (only if there are children)
+	if (children.length > 0) {
+		jsonNode.children = children;
+	}
 
 	return jsonNode;
 }
@@ -124,6 +126,33 @@ function getAttributeValue(value: t.JSXAttribute["value"]): unknown {
 		if (t.isMemberExpression(expr)) {
 			// e.g., day.conditionImage
 			return { __jinja: getExpressionString(expr) };
+		}
+
+		if (t.isObjectExpression(expr)) {
+			// Handle object literals like { type: "task.create" }
+			const obj: Record<string, unknown> = {};
+			for (const prop of expr.properties) {
+				if (t.isObjectProperty(prop) && t.isIdentifier(prop.key)) {
+					const key = prop.key.name;
+					const value = prop.value;
+					if (t.isStringLiteral(value)) {
+						obj[key] = value.value;
+					} else if (t.isNumericLiteral(value)) {
+						obj[key] = value.value;
+					} else if (t.isBooleanLiteral(value)) {
+						obj[key] = value.value;
+					} else if (t.isIdentifier(value)) {
+						obj[key] = { __jinja: value.name };
+					} else if (t.isExpression(value)) {
+						// For complex expressions, try to get string representation
+						obj[key] = { __jinja: getExpressionString(value) };
+					} else {
+						// For other types, set to null
+						obj[key] = null;
+					}
+				}
+			}
+			return obj;
 		}
 
 		// Handle other expression types
@@ -204,21 +233,25 @@ function jsonToString(node: JsonNode, indent: number = 0): string {
 	const parts: string[] = [];
 	parts.push("{");
 
+	const propertyStrings: string[] = [];
 	const entries = Object.entries(node);
-	for (let i = 0; i < entries.length; i++) {
-		const [key, value] = entries[i];
 
+	for (const [key, value] of entries) {
 		if (key === "children") {
-			parts.push(`"children":[`);
+			const childrenParts: string[] = [];
+			childrenParts.push(`"children":[`);
 			if (Array.isArray(value)) {
 				for (let j = 0; j < value.length; j++) {
-					parts.push(jsonToString(value[j], indent));
+					childrenParts.push(jsonToString(value[j], indent));
 					if (j < value.length - 1) {
-						parts.push(",");
+						childrenParts.push(",");
 					}
 				}
 			}
-			parts.push("]");
+			childrenParts.push("]");
+			propertyStrings.push(childrenParts.join(""));
+		} else if (key === "__jinja_loop") {
+			// Skip __jinja_loop as it's handled at the top level
 		} else if (
 			typeof value === "object" &&
 			value !== null &&
@@ -226,27 +259,23 @@ function jsonToString(node: JsonNode, indent: number = 0): string {
 			"__jinja" in value
 		) {
 			// Dynamic value with Jinja2
-			parts.push(
+			propertyStrings.push(
 				`"${key}":{{ (${(value as { __jinja: string }).__jinja}) | tojson }}`,
 			);
+		} else if (value === null) {
+			propertyStrings.push(`"${key}":null`);
 		} else if (typeof value === "string") {
-			parts.push(`"${key}":"${value}"`);
+			propertyStrings.push(`"${key}":"${value}"`);
 		} else if (typeof value === "number" || typeof value === "boolean") {
-			parts.push(`"${key}":${value}`);
-		} else if (
-			value !== null &&
-			typeof value === "object" &&
-			!Array.isArray(value)
-		) {
-			parts.push(`"${key}":${jsonToString(value as JsonNode, indent)}`);
-		}
-
-		// Add comma if not the last entry
-		if (i < entries.length - 1) {
-			parts.push(",");
+			propertyStrings.push(`"${key}":${value}`);
+		} else if (typeof value === "object" && !Array.isArray(value)) {
+			propertyStrings.push(
+				`"${key}":${jsonToString(value as JsonNode, indent)}`,
+			);
 		}
 	}
 
+	parts.push(propertyStrings.join(","));
 	parts.push("}");
 	return parts.join("");
 }

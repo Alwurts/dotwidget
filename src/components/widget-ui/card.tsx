@@ -39,7 +39,6 @@ const cardVariants = cva(
 
 function Card({
 	type: _type, // 'Card'
-	key, // string | undefined
 	asForm, // boolean | undefined
 	children, // WidgetComponent[]
 	background, // string | ThemeColor | undefined

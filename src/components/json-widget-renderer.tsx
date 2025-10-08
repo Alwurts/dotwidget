@@ -13,6 +13,9 @@ export interface JsonWidgetNode {
 // Component map - maps JSON type strings to React components
 const componentMap = WidgetComponents;
 
+// Void elements that cannot have children
+const voidElements = new Set(["Divider", "Image", "DatePicker", "Spacer"]);
+
 /**
  * Recursively renders a JSON widget structure into React components
  */
@@ -53,7 +56,15 @@ function renderJsonNode(
 		};
 	}
 
-	// Recursively render children
+	// Void elements cannot have children
+	if (voidElements.has(type)) {
+		return (
+			// @ts-expect-error - Void elements don't accept children
+			<Component key={index} {...enhancedProps} />
+		);
+	}
+
+	// Recursively render children for non-void elements
 	const renderedChildren = children?.map((child, idx) =>
 		renderJsonNode(child, idx, onWidgetInteraction),
 	);
