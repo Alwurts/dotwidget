@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import CodeSection from "@/components/code-section";
+import CodeEditorAndPreview from "@/components/code-editor-and-preview";
 import { Button } from "@/components/ui/button";
 import {
 	ResizableHandle,
@@ -132,7 +132,7 @@ export default function WidgetPage() {
 		);
 	}
 
-	// Get the raw template content - formatting will be handled by CodeSection
+	// Get the raw template content - formatting will be handled by CodeEditorAndPreview
 	const templateContent = widgetFile?.template;
 
 	const jsonSchemaContent = widgetFile
@@ -257,7 +257,7 @@ export default function WidgetPage() {
 					{/* Scrollable Code Sections */}
 					<div className="flex-1 overflow-y-auto p-4 space-y-4">
 						{visibleSections.jsonData && (
-							<CodeSection
+							<CodeEditorAndPreview
 								title="JSON Data"
 								propertyName="jsonData"
 								content={jsonData}
@@ -268,7 +268,7 @@ export default function WidgetPage() {
 						)}
 
 						{visibleSections.jsxSource && (
-							<CodeSection
+							<CodeEditorAndPreview
 								title="Decoded JSX Source"
 								propertyName="jsx"
 								content={jsxContent || ""}
@@ -291,7 +291,7 @@ export default function WidgetPage() {
 						)}
 
 						{visibleSections.constructedTemplate && (
-							<CodeSection
+							<CodeEditorAndPreview
 								title="Constructed Template"
 								propertyName="constructedTemplate"
 								content={constructedTemplateContent}
@@ -301,7 +301,7 @@ export default function WidgetPage() {
 						)}
 
 						{visibleSections.constructedParsedResult && (
-							<CodeSection
+							<CodeEditorAndPreview
 								title="Constructed Parsed Result"
 								propertyName="constructedParsedResult"
 								content={constructedParsedResultContent}
@@ -312,7 +312,7 @@ export default function WidgetPage() {
 						)}
 
 						{visibleSections.parsedResult && (
-							<CodeSection
+							<CodeEditorAndPreview
 								title="Parsed Result"
 								propertyName="parsedResult"
 								content={parsedResultContent}
@@ -323,7 +323,7 @@ export default function WidgetPage() {
 						)}
 
 						{visibleSections.template && (
-							<CodeSection
+							<CodeEditorAndPreview
 								title="Template Structure"
 								propertyName="template"
 								content={templateContent || ""}
@@ -333,7 +333,7 @@ export default function WidgetPage() {
 						)}
 
 						{visibleSections.jsonSchema && (
-							<CodeSection
+							<CodeEditorAndPreview
 								title="JSON Schema"
 								propertyName="jsonSchema"
 								content={jsonSchemaContent}
@@ -343,7 +343,7 @@ export default function WidgetPage() {
 						)}
 
 						{visibleSections.outputJsonPreview && (
-							<CodeSection
+							<CodeEditorAndPreview
 								title="Output JSON Preview"
 								propertyName="outputJsonPreview"
 								content={outputContent}

@@ -8,11 +8,15 @@ interface WidgetState {
 	widgets: Record<string, WidgetSource>; // A map of id -> EditableWidget
 	activeWidgetId: string | null;
 	createAndActivateWidgetFromDefault: (baseWidgetFile: WidgetFile) => string;
-	updateWidgetSource: (
-		id: string,
-		newView: string,
-		newDefaultState?: unknown,
-	) => void;
+	updateWidgetSource: ({
+		id,
+		newView,
+		newDefaultState,
+	}: {
+		id: string;
+		newView?: string;
+		newDefaultState?: unknown;
+	}) => void;
 	deleteWidget: (id: string) => void;
 	setActiveWidgetId: (id: string | null) => void;
 }
@@ -41,9 +45,11 @@ export const useWidgetStore = create<WidgetState>()(
 			},
 
 			updateWidgetSource: (
-				id: string,
-				newView: string,
-				newDefaultState?: unknown,
+				{
+					id,
+					newView,
+					newDefaultState,
+				}
 			) => {
 				set((state) => {
 					const widgetToUpdate = state.widgets[id];
@@ -57,7 +63,7 @@ export const useWidgetStore = create<WidgetState>()(
 							...state.widgets,
 							[id]: {
 								...widgetToUpdate,
-								view: newView,
+								view: newView || widgetToUpdate.view,
 								defaultState:
 									(newDefaultState as Record<string, unknown>) ||
 									widgetToUpdate.defaultState,

@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import CodeSection from "@/components/code-section";
+import CodeEditor from "@/components/code-editor";
 import { useWidgetStore } from "@/stores/widget-store";
 import type { WidgetSource } from "@/types/widget-engine";
 
@@ -48,24 +48,28 @@ export function CodePanel({ widget }: CodePanelProps) {
 				</p>
 			</div>
 
-			<div className="flex-1 overflow-y-auto p-4 space-y-4">
-				<CodeSection
-					title="Widget JSX (view)"
-					propertyName="jsx"
-					content={jsxContent}
-					onChange={handleJsxChange}
-					editable
-					contentType="jsx"
-				/>
+			<div className="flex-1 p-4 space-y-4">
+				<div className="flex-2 space-y-2">
+					<h3 className="text-sm font-medium">Widget JSX (view)</h3>
+					<CodeEditor
+						content={jsxContent}
+						language="jsx"
+						editable
+						height="100%"
+						onChange={handleJsxChange}
+					/>
+				</div>
 
-				<CodeSection
-					title="Default State (defaultState)"
-					propertyName="jsonData"
-					content={jsonData}
-					onChange={handleJsonChange}
-					editable
-					contentType="json"
-				/>
+				<div className="flex-1 space-y-2">
+					<h3 className="text-sm font-medium">Default State (defaultState)</h3>
+					<CodeEditor
+						content={jsonData}
+						language="json"
+						editable
+						height="100%"
+						onChange={handleJsonChange}
+					/>
+				</div>
 			</div>
 		</div>
 	);

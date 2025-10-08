@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, Eye, EyeOff, Monitor, Smartphone } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { ContentType } from "@/types/widget-engine";
 import CodeEditor from "./code-editor";
 import { JSXWidgetRenderer } from "./jsx-widget-renderer";
@@ -15,7 +15,7 @@ import {
 } from "./ui/select";
 import { WidgetRenderer } from "./widget-renderer";
 
-interface CodeSectionProps {
+interface CodeEditorAndPreviewProps {
 	title: string;
 	propertyName: string;
 	content: string;
@@ -26,7 +26,7 @@ interface CodeSectionProps {
 	displayData?: Record<string, unknown>;
 }
 
-export default function CodeSection({
+export default function CodeEditorAndPreview({
 	title,
 	propertyName,
 	content,
@@ -35,12 +35,8 @@ export default function CodeSection({
 	onChange,
 	onWidgetInteraction,
 	displayData,
-}: CodeSectionProps) {
+}: CodeEditorAndPreviewProps) {
 	const [copied, setCopied] = useState(false);
-	const [validation, setValidation] = useState<{
-		isValid: boolean;
-		error: string | null;
-	}>({ isValid: true, error: null });
 	const [showPreview, setShowPreview] = useState(false);
 	const [previewWidth, setPreviewWidth] = useState("max-w-md");
 	const [previewHeight, setPreviewHeight] = useState("h-auto");
@@ -48,6 +44,31 @@ export default function CodeSection({
 	// Determine if this content type supports preview
 	const isPreviewable =
 		contentType === "json-parsed-adjacent" || contentType === "jsx";
+
+	// Map contentType to language for CodeEditor
+	const language: "json" | "jsx" = contentType
+		? contentType === "json-parsed-adjacent" || contentType === "json"
+			? "json"
+			: contentType === "jsx"
+				? "jsx"
+				: "json" // default
+		: "json";
+
+	// Validate content
+	const validation = useMemo(() => {
+		if (language === "json") {
+			try {
+				JSON.parse(content);
+				return { isValid: true, error: null };
+			} catch (error) {
+				return {
+					isValid: false,
+					error: error instanceof Error ? error.message : "Invalid JSON",
+				};
+			}
+		}
+		return { isValid: true, error: null };
+	}, [content, language]);
 
 	const copyToClipboard = async () => {
 		try {
@@ -223,11 +244,10 @@ export default function CodeSection({
 					<div className="p-4 h-full overflow-auto">
 						<CodeEditor
 							content={content}
-							contentType={contentType}
+							language={language}
 							editable={editable}
 							height="auto"
 							onChange={onChange}
-							onValidationChange={setValidation}
 						/>
 					</div>
 				)}
