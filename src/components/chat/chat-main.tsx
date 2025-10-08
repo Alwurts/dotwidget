@@ -1,0 +1,87 @@
+"use client";
+
+import { useChat } from "@ai-sdk/react";
+import {
+	ChatMessagesSkeleton,
+	ChatMessage,
+} from "@/components/chat/chat-message";
+import {
+	ChatInput,
+	ChatInputSubmit,
+	ChatInputTextArea,
+} from "@/components/ui/chat-input";
+import { ChatMessageArea } from "@/components/ui/chat-message-area";
+import type { AIUIMessage } from "@/types/ai";
+import { DefaultChatTransport } from "ai";
+import { useState } from "react";
+
+export function ChatMain({
+	initialMessages,
+	chatId,
+}: {
+	initialMessages: AIUIMessage[];
+	chatId: string;
+}) {
+	const { messages, sendMessage, status, stop } = useChat<AIUIMessage>({
+		id: chatId,
+		messages: initialMessages,
+		transport: new DefaultChatTransport({
+			api: "/api/widget-chat",
+		}),
+	});
+	const [input, setInput] = useState("");
+
+	const isLoading = false;
+
+	const isAIStreaming = status === "streaming" || status === "submitted";
+
+	const handleSendMessage = async () => {
+		await sendMessage({
+			text: input,
+		});
+
+		setInput("");
+	};
+
+	return (
+		<div className="flex-1 flex flex-col overflow-y-auto">
+			<ChatMessageArea
+				scrollButtonAlignment="center"
+				className="overflow-y-auto flex-1"
+			>
+				<div className="max-w-2xl mx-auto w-full px-8 py-8 space-y-4">
+					{isLoading ? (
+						<ChatMessagesSkeleton />
+					) : messages.length > 0 ? (
+						messages.map((message) => {
+							return <ChatMessage key={message.id} message={message} />;
+						})
+					) : (
+						<div className="flex flex-1 flex-col items-center justify-center">
+							<div className="text-center text-4xl font-bold text-muted-foreground">
+								simple-honc-chat
+							</div>
+						</div>
+					)}
+				</div>
+			</ChatMessageArea>
+			<div className="p-4 max-w-2xl mx-auto w-full">
+				<ChatInput
+					value={input}
+					onChange={(e) => setInput(e.target.value)}
+					onSubmit={handleSendMessage}
+					loading={isAIStreaming}
+					onStop={() => {
+						stop();
+					}}
+				>
+					<ChatInputTextArea
+						disabled={isAIStreaming}
+						placeholder="Type a message..."
+					/>
+					<ChatInputSubmit />
+				</ChatInput>
+			</div>
+		</div>
+	);
+}
