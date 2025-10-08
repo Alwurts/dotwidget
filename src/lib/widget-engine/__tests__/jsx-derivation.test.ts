@@ -1,0 +1,43 @@
+import { beforeEach, describe, expect, test } from "vitest";
+import { deriveTemplateFromJsx, unpackWidgetFile } from "@/lib/widget-engine";
+import type { WidgetSource } from "@/types/widget-engine";
+import { loadWidgetFilesFromDisk, normalizeWhitespace } from "./test-utils";
+
+const allWidgets = loadWidgetFilesFromDisk();
+
+describe.each(allWidgets)("Derivation: $name", (widgetFile) => {
+	let source: WidgetSource;
+
+	beforeEach(() => {
+		source = unpackWidgetFile(widgetFile);
+	});
+
+	test("should derive template matching golden file", () => {
+		const generatedTemplate = deriveTemplateFromJsx(source.view);
+
+		// The widget's template field is our source of truth
+		expect(generatedTemplate).toBe(widgetFile.template);
+	});
+
+	test("should derive template (whitespace normalized)", () => {
+		const generatedTemplate = deriveTemplateFromJsx(source.view);
+
+		// Alternative: compare normalized versions (useful for debugging)
+		expect(normalizeWhitespace(generatedTemplate)).toBe(
+			normalizeWhitespace(widgetFile.template),
+		);
+	});
+});
+
+describe("Derivation Error Handling", () => {
+	test("should throw error for malformed JSX", () => {
+		const invalidJsx = "<Div></div>"; // Mismatched tags
+		expect(() => deriveTemplateFromJsx(invalidJsx)).toThrow();
+	});
+
+	test("should throw error for empty JSX", () => {
+		expect(() => deriveTemplateFromJsx("")).toThrow(
+			"No valid JSX element found",
+		);
+	});
+});

@@ -23,7 +23,7 @@ export function CodePanel({ widget }: CodePanelProps) {
 		setJsxContent(newJsx);
 		try {
 			const newDefaultState = JSON.parse(jsonData);
-			updateWidgetSource(widget.id, newJsx, newDefaultState);
+			updateWidgetSource({id: widget.id, newView: newJsx, newDefaultState: newDefaultState});
 		} catch (_error) {
 			// Invalid JSON, don't save yet
 		}
@@ -33,7 +33,7 @@ export function CodePanel({ widget }: CodePanelProps) {
 		setJsonData(newJson);
 		try {
 			const newDefaultState = JSON.parse(newJson);
-			updateWidgetSource(widget.id, jsxContent, newDefaultState);
+			updateWidgetSource({id: widget.id, newView: jsxContent, newDefaultState: newDefaultState});
 		} catch (_error) {
 			// Invalid JSON, don't save yet
 		}

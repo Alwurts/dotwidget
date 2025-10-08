@@ -10,7 +10,6 @@ import {
 	ResizablePanel,
 	ResizablePanelGroup,
 } from "@/components/ui/resizable";
-import { transformJsxToJson } from "@/lib/jsx-to-template";
 import { getAllWidgetFiles } from "@/lib/load-widget-files";
 import {
 	deriveTemplateFromJsx,
@@ -89,7 +88,7 @@ export default function WidgetPage() {
 			return "";
 		}
 		try {
-			return transformJsxToJson(jsxContent);
+			return deriveTemplateFromJsx(jsxContent);
 		} catch (error) {
 			return `Error generating constructed template: ${error instanceof Error ? error.message : "Unknown error"}`;
 		}

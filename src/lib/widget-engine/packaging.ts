@@ -1,6 +1,7 @@
 // src/lib/widget-engine/packaging.ts
 import type { WidgetFile, WidgetSource } from "@/types/widget-engine";
-import { deriveSchemaFromJsx, deriveTemplateFromJsx } from "./derivation";
+import { deriveSchemaFromJsx } from "./derivation";
+import { deriveTemplateFromJsx } from "./jsx-derivation";
 import { renderTemplate } from "./rendering";
 
 /**

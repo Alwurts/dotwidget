@@ -5,9 +5,9 @@ import CodeMirror from "@uiw/react-codemirror";
 import { basicSetup } from "codemirror";
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
+import { WidgetSourcePreview } from "@/components/widget/widget-source-preview";
 import { useWidgetStore } from "@/stores/widget-store";
 import type { WidgetSource } from "@/types/widget-engine";
-import { WidgetSourcePreview } from "@/components/widget/widget-source-preview";
 
 function PreviewColumn({ widgetSource }: { widgetSource: WidgetSource }) {
 	return (
@@ -23,7 +23,11 @@ function PreviewColumn({ widgetSource }: { widgetSource: WidgetSource }) {
 				<WidgetSourcePreview widgetSource={widgetSource} renderType="jsx" />˝
 			</div>
 			<div className="flex flex-col h-full p-4">
-				<WidgetSourcePreview widgetSource={widgetSource} renderType="template" />˝
+				<WidgetSourcePreview
+					widgetSource={widgetSource}
+					renderType="template"
+				/>
+				˝
 			</div>
 		</div>
 	);
@@ -50,7 +54,9 @@ function CodeColumn({ widgetSource }: { widgetSource: WidgetSource }) {
 						value={jsxContent}
 						extensions={[basicSetup]}
 						editable
-						onChange={(value) => updateWidgetSource({ id: widgetSource.id, newView: value })}
+						onChange={(value) =>
+							updateWidgetSource({ id: widgetSource.id, newView: value })
+						}
 						className="h-full"
 					/>
 				</div>
@@ -67,7 +73,10 @@ function CodeColumn({ widgetSource }: { widgetSource: WidgetSource }) {
 						extensions={[basicSetup, json()]}
 						editable
 						onChange={(value) =>
-							updateWidgetSource({ id: widgetSource.id, newDefaultState: JSON.parse(value) })
+							updateWidgetSource({
+								id: widgetSource.id,
+								newDefaultState: JSON.parse(value),
+							})
 						}
 						className="h-full"
 					/>

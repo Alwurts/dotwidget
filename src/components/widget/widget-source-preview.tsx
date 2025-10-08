@@ -1,7 +1,7 @@
-import type { WidgetSource } from "@/types/widget-engine";
-import { JSXWidgetRenderer } from "../jsx-widget-renderer";
 import { useMemo } from "react";
 import * as WidgetEngine from "@/lib/widget-engine";
+import type { WidgetSource } from "@/types/widget-engine";
+import { JSXWidgetRenderer } from "../jsx-widget-renderer";
 import { WidgetRenderer } from "../widget-renderer";
 
 export function WidgetSourcePreview({

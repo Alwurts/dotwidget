@@ -44,13 +44,7 @@ export const useWidgetStore = create<WidgetState>()(
 				return newId;
 			},
 
-			updateWidgetSource: (
-				{
-					id,
-					newView,
-					newDefaultState,
-				}
-			) => {
+			updateWidgetSource: ({ id, newView, newDefaultState }) => {
 				set((state) => {
 					const widgetToUpdate = state.widgets[id];
 					if (!widgetToUpdate) {
