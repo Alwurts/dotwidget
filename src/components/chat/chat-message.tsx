@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/chat-message";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AIUIMessage } from "@/types/ai";
+import { JSXWidgetRenderer } from "../jsx-widget-renderer";
 import { ReasoningPart } from "../ui/reasoning-part";
 import {
 	ToolInvocation,
@@ -15,7 +16,6 @@ import {
 	ToolInvocationName,
 	ToolInvocationRawData,
 } from "../ui/tool-invocation";
-import { JSXWidgetRenderer } from "../jsx-widget-renderer";
 
 export function ChatMessage({
 	message,

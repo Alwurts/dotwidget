@@ -1,4 +1,4 @@
 declare module "*.widget" {
-	const value: import("./widget-types").Widget;
+	const value: import("./widget-engine").WidgetFile;
 	export default value;
 }

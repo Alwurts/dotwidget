@@ -1,14 +1,18 @@
 import type { UIMessageStreamWriter } from "ai";
-import { webSearchTool } from "./web-search-tool";
+import type { WidgetSchema, WidgetSource } from "@/types/widget-engine";
 import { createResponseTool } from "./response-tool";
-import type { DecodedWidget } from "@/types/widget-types";
+import { webSearchTool } from "./web-search-tool";
 
-export const getAgentTools = (uiStreamWriter: UIMessageStreamWriter, props: {
-	widget: DecodedWidget;
-}) => {
+export const getAgentTools = (
+	uiStreamWriter: UIMessageStreamWriter,
+	props: {
+		widgetSource: WidgetSource;
+		widgetSchema: WidgetSchema;
+	},
+) => {
 	return {
 		"web-search": webSearchTool(uiStreamWriter),
-		"response": createResponseTool(uiStreamWriter, props),
+		response: createResponseTool(uiStreamWriter, props),
 	};
 };
 

@@ -1,13 +1,13 @@
 import { generateResponse } from "@/lib/ai/generate-response";
-import { parseWidget } from "@/lib/widget-utils";
+import { unpackWidgetFile } from "@/lib/widget-engine";
 import type { AIUIMessage } from "@/types/ai";
-import type { Widget } from "@/types/widget-types";
+import type { WidgetFile, WidgetSource } from "@/types/widget-engine";
 
 export async function POST(req: Request) {
 	const {
 		messages,
 		selectedWidget,
-	}: { messages: AIUIMessage[]; selectedWidget: Widget | null } =
+	}: { messages: AIUIMessage[]; selectedWidget: WidgetFile | null } =
 		await req.json();
 
 	if (!selectedWidget) {
@@ -15,13 +15,16 @@ export async function POST(req: Request) {
 	}
 
 	try {
-		const decodedWidget = parseWidget(selectedWidget);
+		// Use the new engine to get the source
+		const widgetSource: WidgetSource = unpackWidgetFile(selectedWidget);
+		const widgetSchema = selectedWidget.jsonSchema; // Use the pre-derived schema from the file
 
 		console.log("Selected widget:", selectedWidget.name);
-		console.log("Parsed widget content:", decodedWidget);
-		return generateResponse({ messages, widget: decodedWidget });
+		console.log("Unpacked widget source:", widgetSource);
+
+		return generateResponse({ messages, widgetSource, widgetSchema });
 	} catch (error) {
-		console.error("Failed to parse widget:", error);
-		return new Response("Failed to parse widget", { status: 500 });
+		console.error("Failed to unpack widget:", error);
+		return new Response("Failed to unpack widget", { status: 500 });
 	}
 }

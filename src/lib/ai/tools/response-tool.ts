@@ -1,6 +1,6 @@
-import type { DecodedWidget } from "@/types/widget-types";
 import { jsonSchema, tool, type UIMessageStreamWriter } from "ai";
 import { z } from "zod";
+import type { WidgetSchema, WidgetSource } from "@/types/widget-engine";
 
 const responseToolOutputSchema = z
 	.object({
@@ -24,12 +24,13 @@ export type ResponseToolOutput = z.infer<typeof responseToolOutputSchema>;
 export const createResponseTool = (
 	_dataStream: UIMessageStreamWriter,
 	{
-		widget,
+		widgetSource,
+		widgetSchema,
 	}: {
-		widget: DecodedWidget;
+		widgetSource: WidgetSource;
+		widgetSchema: WidgetSchema;
 	},
 ) => {
-	const widgetSchema = widget.jsonSchema;
 	return tool({
 		description:
 			"Use this tool to respond to the user when you have finished the task that they asked for. Call this tool to signal completion and provide your final response.",
@@ -37,7 +38,7 @@ export const createResponseTool = (
 		outputSchema: responseToolOutputSchema,
 		execute: async (input): Promise<ResponseToolOutput> => {
 			try {
-				const jsx = widget.decodedWidget.view;
+				const jsx = widgetSource.view;
 
 				return {
 					success: true,

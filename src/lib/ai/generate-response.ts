@@ -7,16 +7,18 @@ import {
 	streamText,
 } from "ai";
 import type { AIUIMessage } from "@/types/ai";
+import type { WidgetSchema, WidgetSource } from "@/types/widget-engine";
 import { getAgentSystemPrompt } from "./prompts/agent-prompt";
 import { getAgentTools } from "./tools";
-import type { DecodedWidget } from "@/types/widget-types";
 
 export function generateResponse({
 	messages,
-	widget,
+	widgetSource,
+	widgetSchema,
 }: {
 	messages: AIUIMessage[];
-	widget: DecodedWidget;
+	widgetSource: WidgetSource;
+	widgetSchema: WidgetSchema;
 }) {
 	const stream = createUIMessageStream<AIUIMessage>({
 		execute: ({ writer }) => {
@@ -24,7 +26,7 @@ export function generateResponse({
 				model: openai("gpt-5-nano"),
 				system: getAgentSystemPrompt(),
 				messages: convertToModelMessages(messages),
-				tools: getAgentTools(writer, { widget }),
+				tools: getAgentTools(writer, { widgetSource, widgetSchema }),
 				stopWhen: stepCountIs(5),
 			});
 			result.consumeStream();

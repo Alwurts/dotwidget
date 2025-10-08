@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/chat-input";
 import { ChatMessageArea } from "@/components/ui/chat-message-area";
 import type { AIUIMessage } from "@/types/ai";
-import type { Widget } from "@/types/widget-types";
+import type { WidgetFile } from "@/types/widget-engine";
 
 export function ChatMain({
 	initialMessages,
@@ -23,7 +23,7 @@ export function ChatMain({
 }: {
 	initialMessages: AIUIMessage[];
 	chatId: string;
-	selectedWidget: Widget | null;
+	selectedWidget: WidgetFile | null;
 }) {
 	const { messages, sendMessage, status, stop } = useChat<AIUIMessage>({
 		id: chatId,

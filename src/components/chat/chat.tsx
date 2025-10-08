@@ -1,7 +1,7 @@
 import { ChatHeader } from "@/components/chat/chat-header";
 import { ChatMain } from "@/components/chat/chat-main";
 import type { AIUIMessage } from "@/types/ai";
-import type { Widget } from "@/types/widget-types";
+import type { WidgetFile } from "@/types/widget-engine";
 
 export function Chat({
 	chatId,
@@ -10,7 +10,7 @@ export function Chat({
 }: {
 	chatId: string;
 	initialMessages: AIUIMessage[];
-	selectedWidget: Widget | null;
+	selectedWidget: WidgetFile | null;
 }) {
 	return (
 		<div className="flex-1 flex flex-col h-full">
