@@ -1,9 +1,9 @@
 import {
-	ChatMessage as ChatMessageUI,
 	ChatMessageAvatar,
 	ChatMessageContent,
 	ChatMessageContentArea,
 	ChatMessageMetadata,
+	ChatMessage as ChatMessageUI,
 } from "@/components/ui/chat-message";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AIUIMessage } from "@/types/ai";
@@ -15,6 +15,7 @@ import {
 	ToolInvocationName,
 	ToolInvocationRawData,
 } from "../ui/tool-invocation";
+import { JSXWidgetRenderer } from "../jsx-widget-renderer";
 
 export function ChatMessage({
 	message,
@@ -49,6 +50,24 @@ export function ChatMessage({
 									part={part}
 									messageId={message.id}
 									isLastPart={index === message.parts.length - 1}
+								/>
+							);
+						}
+						case "tool-response": {
+							if (!part.output || part.output.success === false) {
+								return (
+									<ChatMessageContent
+										key={`tool-response-${message.id}-${index}`}
+										content={part.output?.error ?? "Unknown error"}
+									/>
+								);
+							}
+							return (
+								<JSXWidgetRenderer
+									key={`tool-response-${message.id}-${index}`}
+									jsxString={part.output.jsx}
+									displayData={part.input as Record<string, unknown>}
+									onWidgetInteraction={() => {}}
 								/>
 							);
 						}

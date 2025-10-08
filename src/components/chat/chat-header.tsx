@@ -1,9 +1,9 @@
+import { MessagesSquare } from "lucide-react";
 import {
 	AppHeader,
 	AppHeaderIcon,
 	AppHeaderSeparator,
 } from "@/components/layout/app-header";
-import { MessagesSquare } from "lucide-react";
 
 export function ChatHeader() {
 	return (

@@ -1,12 +1,12 @@
 "use client";
 
+import { ArrowUpIcon, Loader2 } from "lucide-react";
+import type React from "react";
+import { createContext, memo, useContext } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useTextareaResize } from "@/hooks/use-textarea-resize";
 import { cn } from "@/lib/utils";
-import { ArrowUpIcon, Loader2 } from "lucide-react";
-import type React from "react";
-import { createContext, memo, useContext } from "react";
 
 interface ChatInputContextValue {
 	value?: string;

@@ -13,7 +13,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "./ui/select";
-import { WidgetRenderer } from "./widget-ui-renderer";
+import { JSXWidgetRenderer } from "./jsx-widget-renderer";
 
 interface CodeSectionProps {
 	title: string;
@@ -211,7 +211,7 @@ export default function CodeSection({
 									}
 								})()
 							) : contentType === "jsx" ? (
-								<WidgetRenderer
+								<JSXWidgetRenderer
 									jsxString={content}
 									displayData={displayData}
 									onWidgetInteraction={onWidgetInteraction || (() => {})}

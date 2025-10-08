@@ -101,7 +101,7 @@ class WidgetErrorBoundary extends Component<
  * @param displayData - Optional display data to pass to the widget.
  * @param onWidgetInteraction - The function to call when the widget is interacted with.
  */
-export const WidgetRenderer = memo(function WidgetRenderer({
+export const JSXWidgetRenderer = memo(function WidgetRenderer({
 	jsxString,
 	displayData,
 	onWidgetInteraction,

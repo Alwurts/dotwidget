@@ -1,9 +1,11 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
+import { useState } from "react";
 import {
-	ChatMessagesSkeleton,
 	ChatMessage,
+	ChatMessagesSkeleton,
 } from "@/components/chat/chat-message";
 import {
 	ChatInput,
@@ -12,15 +14,16 @@ import {
 } from "@/components/ui/chat-input";
 import { ChatMessageArea } from "@/components/ui/chat-message-area";
 import type { AIUIMessage } from "@/types/ai";
-import { DefaultChatTransport } from "ai";
-import { useState } from "react";
+import type { Widget } from "@/types/widget-types";
 
 export function ChatMain({
 	initialMessages,
 	chatId,
+	selectedWidget,
 }: {
 	initialMessages: AIUIMessage[];
 	chatId: string;
+	selectedWidget: Widget | null;
 }) {
 	const { messages, sendMessage, status, stop } = useChat<AIUIMessage>({
 		id: chatId,
@@ -36,9 +39,14 @@ export function ChatMain({
 	const isAIStreaming = status === "streaming" || status === "submitted";
 
 	const handleSendMessage = async () => {
-		await sendMessage({
-			text: input,
-		});
+		await sendMessage(
+			{ text: input },
+			{
+				body: {
+					selectedWidget,
+				},
+			},
+		);
 
 		setInput("");
 	};
@@ -59,7 +67,7 @@ export function ChatMain({
 					) : (
 						<div className="flex flex-1 flex-col items-center justify-center">
 							<div className="text-center text-4xl font-bold text-muted-foreground">
-								simple-honc-chat
+								Widget Chat
 							</div>
 						</div>
 					)}

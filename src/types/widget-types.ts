@@ -5,11 +5,18 @@ export interface Widget {
 	jsonSchema: unknown;
 	outputJsonPreview: unknown;
 	encodedWidget: string;
-	defaultState?: unknown;
 }
 
-export interface ParsedWidget extends Widget {
-	jsx: string;
+export interface DecodedWidgetContent {
+	id: string;
+	name: string;
+	view: string;
+	defaultState?: Record<string, unknown>;
+	states?: unknown[];
+}
+
+export interface DecodedWidget extends Widget {
+	decodedWidget: DecodedWidgetContent;
 }
 
 // Content types for code sections that determine preview capabilities

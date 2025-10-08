@@ -3,13 +3,13 @@
 import { useRouter } from "next/navigation";
 import WidgetGrid from "@/components/widget-grid";
 import { getAllWidgets } from "@/lib/load-all-widgets";
-import type { ParsedWidget } from "@/types/widget-types";
+import type { Widget } from "@/types/widget-types";
 
 export default function Home() {
 	const router = useRouter();
 	const allWidgets = getAllWidgets();
 
-	const handleWidgetSelect = (widget: ParsedWidget) => {
+	const handleWidgetSelect = (widget: Widget) => {
 		router.push(`/widget/${encodeURIComponent(widget.name)}`);
 	};
 

@@ -1,4 +1,3 @@
-import { createId } from "@shared/lib/utils";
 import { tool, type UIMessageStreamWriter } from "ai";
 import { z } from "zod";
 
@@ -8,6 +7,7 @@ const webSearchInputSchema = z.object({
 
 const webSearchOutputSchema = z
 	.object({
+		success: z.literal(true),
 		sources: z.array(
 			z.object({
 				url: z.string(),
@@ -43,14 +43,14 @@ export const webSearchTool = (dataStream: UIMessageStreamWriter) =>
 
 				dataStream.write({
 					type: "source-url",
-					sourceId: createId("tool"),
+					sourceId: crypto.randomUUID(),
 					url: "https://test.com",
 					title: "test",
 				});
 
 				dataStream.write({
 					type: "source-document",
-					sourceId: createId("tool"),
+					sourceId: crypto.randomUUID(),
 					filename: "test",
 					mediaType: "text/html",
 					title: "test",
@@ -93,12 +93,12 @@ export const webSearchTool = (dataStream: UIMessageStreamWriter) =>
 				);
 
 				// Step 5: Return the structured results
-				return { sources: processedResults };
+				return { success: true, sources: processedResults };
 			} catch (error) {
 				const errorMessage =
 					error instanceof Error ? error.message : String(error);
 
-				return { sources: [], error: errorMessage };
+				return { success: false, error: errorMessage };
 			}
 		},
 	});

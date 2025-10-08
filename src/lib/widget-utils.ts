@@ -1,61 +1,31 @@
-import type { ParsedWidget, Widget } from "@/types/widget-types";
+import type { DecodedWidget, Widget } from "@/types/widget-types";
 
 /**
  * Utility functions for processing widget data
  */
 
-export function decodeBase64(str: string): string {
+import type { DecodedWidgetContent } from "@/types/widget-types";
+
+/**
+ * Decodes widget content from URL-safe Base64 encoding and parses the JSON structure.
+ */
+export function decodeWidgetContent(
+	encodedString: string,
+): DecodedWidgetContent | null {
 	try {
-		// Calculate how many padding characters we need
-		const paddingNeeded = (4 - (str.length % 4)) % 4;
-		const paddedStr = str + "=".repeat(paddingNeeded);
-		return atob(paddedStr);
+		// Convert URL-safe Base64 to standard Base64 and decode
+		const standardBase64 = encodedString.replace(/-/g, "+").replace(/_/g, "/");
+		// Add padding if needed
+		const paddingNeeded = (4 - (standardBase64.length % 4)) % 4;
+		const paddedBase64 = standardBase64 + "=".repeat(paddingNeeded);
+		const decodedString = atob(paddedBase64);
+
+		// Parse the JSON structure
+		const widgetContent: DecodedWidgetContent = JSON.parse(decodedString);
+		return widgetContent;
 	} catch (error) {
-		try {
-			// Try URL-safe Base64 (replace - with + and _ with /)
-			const urlSafe = str.replace(/-/g, "+").replace(/_/g, "/");
-			const paddingNeeded = (4 - (urlSafe.length % 4)) % 4;
-			const paddedUrlSafe = urlSafe + "=".repeat(paddingNeeded);
-			return atob(paddedUrlSafe);
-		} catch (urlError) {
-			console.error(
-				"Both standard and URL-safe Base64 decode failed:",
-				urlError,
-			);
-			return `Failed to decode Base64 string. Original error: ${error}`;
-		}
-	}
-}
-
-export function parseDecodedContent(
-	decodedString: string,
-	originalString: string,
-): { view?: string; isJSON: boolean } {
-	// First, check if the original string looks like JSX/HTML (contains angle brackets)
-	if (originalString.includes("<") && originalString.includes(">")) {
-		return { view: originalString, isJSON: false };
-	}
-
-	try {
-		// Try to parse as JSON first
-		const parsed = JSON.parse(decodedString);
-		if (parsed && typeof parsed === "object" && "view" in parsed) {
-			// Check if the view content contains JSX tags
-			const viewContent = parsed.view;
-			const hasJSX =
-				typeof viewContent === "string" &&
-				viewContent.includes("<") &&
-				viewContent.includes(">");
-			return { view: viewContent, isJSON: !hasJSX };
-		}
-		// If it's valid JSON but doesn't have view, return the JSON string
-		return {
-			view: JSON.stringify(parsed, null, 2),
-			isJSON: true,
-		};
-	} catch {
-		// If not JSON, treat as plain text (likely JSX)
-		return { view: decodedString, isJSON: false };
+		console.error("Failed to decode and parse widget content:", error);
+		return null;
 	}
 }
 
@@ -143,22 +113,20 @@ export function formatTemplate(templateStr: string): string {
 }
 
 /**
- * Parses a widget by decoding its encodedWidget field to extract the JSX content.
- * Returns a ParsedWidget with all original properties plus the decoded jsx field.
+ * Parses a widget by decoding its encodedWidget field to extract the JSX content and full widget data.
+ * Returns a DecodedWidget with all original properties plus the decoded jsx field and decodedWidget object.
  */
-export function parseWidget(widget: Widget): ParsedWidget {
-	const decodedString = decodeBase64(widget.encodedWidget);
-	const { view: jsxContent } = parseDecodedContent(
-		decodedString,
-		widget.encodedWidget,
-	);
+export function parseWidget(widget: Widget): DecodedWidget {
+	const widgetContent = decodeWidgetContent(widget.encodedWidget);
 
-	if (!jsxContent) {
-		throw new Error(`Failed to parse JSX content from widget: ${widget.name}`);
+	if (!widgetContent) {
+		throw new Error(
+			`Failed to parse widget content from widget: ${widget.name}`,
+		);
 	}
 
 	return {
 		...widget,
-		jsx: jsxContent,
+		decodedWidget: widgetContent,
 	};
 }

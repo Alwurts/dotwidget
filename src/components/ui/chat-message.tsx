@@ -1,3 +1,6 @@
+import { cva, type VariantProps } from "class-variance-authority";
+import { SparklesIcon, UserIcon } from "lucide-react";
+import React, { type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { MarkdownContent } from "@/components/ui/markdown-content";
 import {
@@ -7,9 +10,6 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { cva, type VariantProps } from "class-variance-authority";
-import { SparklesIcon, UserIcon } from "lucide-react";
-import React, { type ReactNode } from "react";
 import { Card } from "./card";
 
 const chatMessageVariants = cva("flex gap-4 w-full", {

@@ -11,14 +11,14 @@ import {
 	ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { transformJsxToJson } from "@/lib/jsx-to-template";
-import { getAllWidgets } from "@/lib/load-all-widgets";
+import { getAllDecodedWidgets } from "@/lib/load-all-widgets";
 import { formatTemplate, renderTemplateWithData } from "@/lib/widget-utils";
 
 export default function WidgetPage() {
 	const params = useParams();
 	const widgetName = params.name as string;
 
-	const allWidgets = getAllWidgets();
+	const allWidgets = getAllDecodedWidgets();
 	const widget = allWidgets.find((w) => w.name === widgetName);
 
 	// State for controlling which sections are visible
@@ -38,27 +38,25 @@ export default function WidgetPage() {
 
 	// State for editable JSON data
 	const [jsonData, setJsonData] = useState(() => {
-		if (widget?.defaultState) {
-			return JSON.stringify(widget.defaultState, null, 2);
-		}
-		// Temporary: hardcode for testing
-		if (widget?.name === "create-task") {
-			return JSON.stringify({ title: "Design resizable popup mode" }, null, 2);
+		// Use defaultState from the decoded widget content
+		if (widget?.decodedWidget?.defaultState) {
+			return JSON.stringify(widget.decodedWidget.defaultState, null, 2);
 		}
 		return "{}";
 	});
 
 	// Initialize JSX content when widget loads
 	useEffect(() => {
-		if (widget?.jsx) {
-			setJsxContent(widget.jsx);
+		if (widget?.decodedWidget?.view) {
+			setJsxContent(widget.decodedWidget.view);
 		}
-	}, [widget?.jsx]);
+	}, [widget?.decodedWidget?.view]);
 
 	// Initialize JSON data when widget loads
 	useEffect(() => {
-		if (widget?.defaultState) {
-			setJsonData(JSON.stringify(widget.defaultState, null, 2));
+		// Use defaultState from the decoded widget content
+		if (widget?.decodedWidget?.defaultState) {
+			setJsonData(JSON.stringify(widget.decodedWidget.defaultState, null, 2));
 		} else if (widget && jsonData === "{}") {
 			// Keep existing data if widget doesn't have defaultState and we already have data
 			setJsonData("{}");
