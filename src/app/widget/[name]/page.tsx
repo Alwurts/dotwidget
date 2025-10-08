@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import CodeEditor from "@/components/code-editor";
+import CollapsibleCodeSection from "@/components/collapsible-code-section";
 import {
 	type JsonWidgetNode,
 	JsonWidgetRenderer,
@@ -13,7 +13,7 @@ import {
 	ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { getAllWidgets } from "@/lib/load-all-widgets";
-import { decodeBase64, parseDecodedContent } from "@/lib/widget-utils";
+import { formatTemplate } from "@/lib/widget-utils";
 
 export default function WidgetPage() {
 	const params = useParams();
@@ -35,14 +35,11 @@ export default function WidgetPage() {
 		);
 	}
 
-	// Prepare content for JSX source
-	const decodedString = decodeBase64(widget.encodedWidget);
-	const { view: jsxContent, isJSON: jsxIsJSON } = parseDecodedContent(
-		decodedString,
-		widget.encodedWidget,
-	);
-
-	// Prepare content for output preview
+	// Prepare content for different sections
+	const jsxContent = widget.jsx;
+	// Format the template to handle Jinja2 syntax and make it readable JSON
+	const templateContent = formatTemplate(widget.template);
+	const jsonSchemaContent = JSON.stringify(widget.jsonSchema, null, 2);
 	const outputContent = JSON.stringify(widget.outputJsonPreview, null, 2);
 
 	// Check if the output is a valid JSON structure for rendering
@@ -79,25 +76,45 @@ export default function WidgetPage() {
 
 			<ResizableHandle />
 
-			{/* Middle Column - Vertically Split Code Editors */}
+			{/* Middle Column - Code Sections */}
 			<ResizablePanel defaultSize={55} minSize={35}>
-				<ResizablePanelGroup direction="vertical" className="h-full">
-					{/* JSX Source Section */}
-					<ResizablePanel defaultSize={50} minSize={20}>
-						<CodeEditor
-							content={jsxContent || ""}
-							isJSON={jsxIsJSON}
-							height="100%"
-						/>
-					</ResizablePanel>
+				<div className="h-full overflow-y-auto p-4 space-y-4">
+					<CollapsibleCodeSection
+						title="Decoded JSX Source"
+						propertyName="jsx"
+						content={jsxContent || ""}
+						language="jsx"
+						editable={false}
+						defaultExpanded={true}
+					/>
 
-					<ResizableHandle />
+					<CollapsibleCodeSection
+						title="Template Structure"
+						propertyName="template"
+						content={templateContent}
+						language="json"
+						editable={false}
+						defaultExpanded={false}
+					/>
 
-					{/* Output Preview Section */}
-					<ResizablePanel defaultSize={50} minSize={20}>
-						<CodeEditor content={outputContent} isJSON={true} height="100%" />
-					</ResizablePanel>
-				</ResizablePanelGroup>
+					<CollapsibleCodeSection
+						title="JSON Schema"
+						propertyName="jsonSchema"
+						content={jsonSchemaContent}
+						language="json"
+						editable={false}
+						defaultExpanded={false}
+					/>
+
+					<CollapsibleCodeSection
+						title="Output JSON Preview"
+						propertyName="outputJsonPreview"
+						content={outputContent}
+						language="json"
+						editable={false}
+						defaultExpanded={false}
+					/>
+				</div>
 			</ResizablePanel>
 
 			<ResizableHandle />

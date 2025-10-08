@@ -1,19 +1,11 @@
+import type { ParsedWidget } from "@/types/widget-types";
 import { Separator } from "./ui/separator";
 import WidgetCard from "./widget-card";
 
-interface Widget {
-	version: string;
-	name: string;
-	template: string;
-	jsonSchema: unknown;
-	outputJsonPreview: unknown;
-	encodedWidget: string;
-}
-
 interface WidgetGridProps {
-	widgets: Widget[];
-	selectedWidget: Widget | null;
-	onWidgetSelect: (widget: Widget) => void;
+	widgets: ParsedWidget[];
+	selectedWidget: ParsedWidget | null;
+	onWidgetSelect: (widget: ParsedWidget) => void;
 }
 
 export default function WidgetGrid({

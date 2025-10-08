@@ -98,14 +98,35 @@ function Box({
 		return "";
 	};
 
-	const getBackgroundStyle = () => {
+	const getBackgroundStyle = (): React.CSSProperties => {
 		if (!background) {
 			return {};
 		}
 		if (typeof background === "string") {
+			// Handle special alpha values (e.g., "alpha-15" = 15% white opacity)
+			if (background.startsWith("alpha-")) {
+				const alphaValue = background.replace("alpha-", "");
+				const opacity = Number.parseInt(alphaValue, 10) / 100;
+				return { backgroundColor: `rgba(255, 255, 255, ${opacity})` };
+			}
+			// Handle named colors
+			if (background === "white") {
+				return { backgroundColor: "white" };
+			}
+			if (background === "black") {
+				return { backgroundColor: "black" };
+			}
 			// If it's a hex color or other CSS color value
 			if (background.startsWith("#") || background.startsWith("rgb")) {
 				return { backgroundColor: background };
+			}
+			// If it's a CSS background shorthand (includes url(), gradient, etc.)
+			if (
+				background.includes("url(") ||
+				background.includes("gradient(") ||
+				background.includes(" ")
+			) {
+				return { background: background };
 			}
 		} else {
 			// Handle ThemeColor object from ChatKit: { dark: string; light: string }
@@ -136,6 +157,69 @@ function Box({
 				: gap
 			: undefined;
 
+	// Handle dimensions - width, height, size, min/max variants
+	const dimensionStyles: React.CSSProperties = {};
+
+	if (size !== undefined) {
+		const sizeValue = typeof size === "number" ? `${size}px` : size;
+		dimensionStyles.width = sizeValue;
+		dimensionStyles.height = sizeValue;
+	}
+
+	if (width !== undefined) {
+		dimensionStyles.width = typeof width === "number" ? `${width}px` : width;
+	}
+
+	if (height !== undefined) {
+		dimensionStyles.height =
+			typeof height === "number" ? `${height}px` : height;
+	}
+
+	if (minSize !== undefined) {
+		const minSizeValue = typeof minSize === "number" ? `${minSize}px` : minSize;
+		dimensionStyles.minWidth = minSizeValue;
+		dimensionStyles.minHeight = minSizeValue;
+	}
+
+	if (minWidth !== undefined) {
+		dimensionStyles.minWidth =
+			typeof minWidth === "number" ? `${minWidth}px` : minWidth;
+	}
+
+	if (minHeight !== undefined) {
+		dimensionStyles.minHeight =
+			typeof minHeight === "number" ? `${minHeight}px` : minHeight;
+	}
+
+	if (maxSize !== undefined) {
+		const maxSizeValue = typeof maxSize === "number" ? `${maxSize}px` : maxSize;
+		dimensionStyles.maxWidth = maxSizeValue;
+		dimensionStyles.maxHeight = maxSizeValue;
+	}
+
+	if (maxWidth !== undefined) {
+		dimensionStyles.maxWidth =
+			typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth;
+	}
+
+	if (maxHeight !== undefined) {
+		dimensionStyles.maxHeight =
+			typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight;
+	}
+
+	if (aspectRatio !== undefined) {
+		dimensionStyles.aspectRatio =
+			typeof aspectRatio === "number" ? `${aspectRatio}` : aspectRatio;
+	}
+
+	if (flex !== undefined) {
+		dimensionStyles.flex = typeof flex === "number" ? flex : flex;
+	}
+
+	if (wrap !== undefined) {
+		dimensionStyles.flexWrap = wrap;
+	}
+
 	return (
 		<div
 			{...restOfProps}
@@ -154,6 +238,7 @@ function Box({
 					? paddingValue
 					: { padding: paddingValue }),
 				gap: gapValue,
+				...dimensionStyles,
 			}}
 		>
 			{children as ReactNode}

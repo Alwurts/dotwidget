@@ -1,35 +1,17 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import WidgetExplorer from "@/components/widget-explorer";
+import { useRouter } from "next/navigation";
 import WidgetGrid from "@/components/widget-grid";
 import { getAllWidgets } from "@/lib/load-all-widgets";
+import type { ParsedWidget } from "@/types/widget-types";
 
 export default function Home() {
+	const router = useRouter();
 	const allWidgets = getAllWidgets();
-	const [selectedWidget, setSelectedWidget] = useState<
-		(typeof allWidgets)[0] | null
-	>(null);
 
-	if (selectedWidget) {
-		return (
-			<div className="container mx-auto px-4 py-8">
-				<div className="mb-6">
-					<Button
-						variant="ghost"
-						onClick={() => setSelectedWidget(null)}
-						className="mb-4"
-					>
-						<ArrowLeft className="mr-2 h-4 w-4" />
-						Back to Widgets
-					</Button>
-				</div>
-				<WidgetExplorer widget={selectedWidget} />
-			</div>
-		);
-	}
+	const handleWidgetSelect = (widget: ParsedWidget) => {
+		router.push(`/widget/${encodeURIComponent(widget.name)}`);
+	};
 
 	return (
 		<div className="container mx-auto px-4 py-8">
@@ -45,8 +27,8 @@ export default function Home() {
 			</div>
 			<WidgetGrid
 				widgets={allWidgets}
-				selectedWidget={selectedWidget}
-				onWidgetSelect={setSelectedWidget}
+				selectedWidget={null}
+				onWidgetSelect={handleWidgetSelect}
 			/>
 		</div>
 	);

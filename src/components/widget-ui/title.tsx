@@ -13,13 +13,14 @@ import { cn } from "@/lib/utils";
 const colorClassMap: Record<string, string> = {
 	prose: "text-gray-900",
 	primary: "text-gray-900",
-	emphasis: "text-gray-950",
+	emphasis: "text-white", // For dark themes, emphasis should be white
 	secondary: "text-gray-500",
 	tertiary: "text-gray-400",
 	success: "text-green-600",
 	warning: "text-orange-600",
 	danger: "text-red-600",
 	white: "text-white",
+	default: "text-white", // Default color for dark themes
 };
 
 const titleVariants = cva("font-semibold", {
@@ -66,12 +67,17 @@ function Title({
 }: Widgets.Title) {
 	// Handle custom color - map semantic names to classes or use as CSS value
 	let colorClass = "";
-	let customColor = {};
+	let customColor: React.CSSProperties = {};
 
 	if (color) {
 		if (typeof color === "string") {
-			// Check if it's a semantic color name
-			if (colorClassMap[color]) {
+			// Handle special alpha values (e.g., "alpha-70" = 70% white opacity)
+			if (color.startsWith("alpha-")) {
+				const alphaValue = color.replace("alpha-", "");
+				const opacity = Number.parseInt(alphaValue, 10) / 100;
+				customColor = { color: `rgba(255, 255, 255, ${opacity})` };
+			} else if (colorClassMap[color]) {
+				// Check if it's a semantic color name
 				colorClass = colorClassMap[color];
 			} else {
 				// Otherwise treat as CSS color value

@@ -67,6 +67,13 @@ function Image({
 	// Handle width and height from BlockProps
 	const style: React.CSSProperties = {};
 
+	// Handle size prop - sets both width and height
+	if (size) {
+		const sizeValue = typeof size === "number" ? `${size}px` : size;
+		style.width = sizeValue;
+		style.height = sizeValue;
+	}
+
 	if (width) {
 		style.width = typeof width === "number" ? `${width}px` : width;
 	}

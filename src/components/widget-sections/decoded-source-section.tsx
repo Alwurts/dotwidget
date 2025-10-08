@@ -84,11 +84,10 @@ export default function DecodedSourceSection({
 	encodedWidget,
 }: DecodedSourceSectionProps) {
 	const decodedString = decodeBase64(encodedWidget);
-	const {
-		view: content,
-		isJSON,
-		isJSX,
-	} = parseDecodedContent(decodedString, encodedWidget);
+	const { view: content, isJSX } = parseDecodedContent(
+		decodedString,
+		encodedWidget,
+	);
 
 	// Handler for widget interactions
 	const handleWidgetInteraction = (widgetId: string, payload: string) => {
@@ -115,7 +114,10 @@ export default function DecodedSourceSection({
 						<TabsTrigger value="preview">Preview</TabsTrigger>
 					</TabsList>
 					<TabsContent value="code" className="mt-4">
-						<CodeEditor content={content || ""} isJSON={isJSON} />
+						<CodeEditor
+							content={content || ""}
+							language={isJSX ? "jsx" : "json"}
+						/>
 					</TabsContent>
 					<TabsContent value="preview" className="mt-4">
 						{content && isJSX ? (

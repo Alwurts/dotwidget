@@ -6,6 +6,7 @@
  * const widgets = getAllWidgets();
  */
 
+import type { ParsedWidget } from "@/types/widget-types";
 // Import all .widget files
 import createTaskWidget from "@/widgets/create-task.widget";
 import draftEmailWidget from "@/widgets/draft-email.widget";
@@ -19,9 +20,10 @@ import purchaseItemsWidget from "@/widgets/purchase-items.widget";
 import rideStatusWidget from "@/widgets/ride-status.widget";
 import softwarePurchaseWidget from "@/widgets/software-purchase.widget";
 import weatherForecastWidget from "@/widgets/weather-forecast.widget";
+import { parseWidget } from "./widget-utils";
 
-export const getAllWidgets = () => {
-	return [
+export const getAllWidgets = (): ParsedWidget[] => {
+	const rawWidgets = [
 		createTaskWidget,
 		draftEmailWidget,
 		enableNotificationWidget,
@@ -35,8 +37,10 @@ export const getAllWidgets = () => {
 		softwarePurchaseWidget,
 		weatherForecastWidget,
 	];
+
+	return rawWidgets.map(parseWidget);
 };
 
-export const getWidgetByName = (name: string) => {
+export const getWidgetByName = (name: string): ParsedWidget | undefined => {
 	return getAllWidgets().find((widget) => widget.name === name);
 };

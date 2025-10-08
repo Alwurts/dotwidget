@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 
 interface CodeEditorProps {
 	content: string;
-	isJSON?: boolean;
+	language?: "json" | "jsx";
 	editable?: boolean;
 	height?: string;
 	fontSize?: string;
@@ -15,7 +15,7 @@ interface CodeEditorProps {
 
 export default function CodeEditor({
 	content,
-	isJSON = true,
+	language = "json",
 	editable = false,
 	height = "400px",
 	fontSize = "13px",
@@ -28,7 +28,7 @@ export default function CodeEditor({
 				doc: content,
 				extensions: [
 					basicSetup,
-					isJSON ? json() : [],
+					language === "json" ? json() : [],
 					EditorView.editable.of(editable),
 					EditorView.theme({
 						"&": {
@@ -54,7 +54,7 @@ export default function CodeEditor({
 				view.destroy();
 			};
 		}
-	}, [content, isJSON, editable, height, fontSize]);
+	}, [content, language, editable, height, fontSize]);
 
 	return (
 		<div

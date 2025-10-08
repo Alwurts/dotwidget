@@ -1,3 +1,5 @@
+import type { ParsedWidget, Widget } from "@/types/widget-types";
+
 /**
  * Utility functions for processing widget data
  */
@@ -55,4 +57,64 @@ export function parseDecodedContent(
 		// If not JSON, treat as plain text (likely JSX)
 		return { view: decodedString, isJSON: false };
 	}
+}
+
+/**
+ * Formats a widget template string by handling Jinja2 syntax for display.
+ * Replaces template expressions temporarily to allow JSON parsing and formatting.
+ */
+export function formatTemplate(templateStr: string): string {
+	try {
+		// The template contains Jinja2 syntax like {{ variable }} which makes it invalid JSON
+		// We need to temporarily replace these with placeholders, format the JSON, then restore
+
+		// Find all template expressions
+		const templateRegex = /\{\{[^}]+\}\}/g;
+		const placeholders: string[] = [];
+		let placeholderIndex = 0;
+
+		// Replace template expressions with placeholders
+		const sanitizedStr = templateStr.replace(templateRegex, (match) => {
+			const placeholder = `__TEMPLATE_PLACEHOLDER_${placeholderIndex}__`;
+			placeholders.push(match);
+			placeholderIndex++;
+			return `"${placeholder}"`;
+		});
+
+		// Now try to parse and format the JSON
+		const parsed = JSON.parse(sanitizedStr);
+		let formatted = JSON.stringify(parsed, null, 2);
+
+		// Restore the template expressions
+		placeholders.forEach((templateExpr, index) => {
+			const placeholder = `__TEMPLATE_PLACEHOLDER_${index}__`;
+			formatted = formatted.replace(`"${placeholder}"`, templateExpr);
+		});
+
+		return formatted;
+	} catch {
+		// If all formatting fails, return the original string
+		return templateStr;
+	}
+}
+
+/**
+ * Parses a widget by decoding its encodedWidget field to extract the JSX content.
+ * Returns a ParsedWidget with all original properties plus the decoded jsx field.
+ */
+export function parseWidget(widget: Widget): ParsedWidget {
+	const decodedString = decodeBase64(widget.encodedWidget);
+	const { view: jsxContent } = parseDecodedContent(
+		decodedString,
+		widget.encodedWidget,
+	);
+
+	if (!jsxContent) {
+		throw new Error(`Failed to parse JSX content from widget: ${widget.name}`);
+	}
+
+	return {
+		...widget,
+		jsx: jsxContent,
+	};
 }
