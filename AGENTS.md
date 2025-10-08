@@ -5,7 +5,7 @@
 - **Dev server**: `npm run dev` or `next dev --turbopack` (NEVER run automatically - leave to user)
 - **Type check**: `npm run typecheck` or `tsc --noEmit`
 - **Lint**: `npm run lint`
-- **No test framework configured** - run lint and typecheck after changes
+- **No test framework configured** - run lint and typecheck after changes DO NOT "npm run build" leave that to the user.
 
 ## Code Style Guidelines
 

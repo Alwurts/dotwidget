@@ -2,18 +2,17 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import CollapsibleCodeSection from "@/components/collapsible-code-section";
-import {
-	type JsonWidgetNode,
-	JsonWidgetRenderer,
-} from "@/components/json-widget-renderer";
+import { useEffect, useMemo, useState } from "react";
+import CodeSection from "@/components/code-section";
+import { Button } from "@/components/ui/button";
 import {
 	ResizableHandle,
 	ResizablePanel,
 	ResizablePanelGroup,
 } from "@/components/ui/resizable";
+import { transformJsxToJson } from "@/lib/jsx-to-template";
 import { getAllWidgets } from "@/lib/load-all-widgets";
-import { formatTemplate } from "@/lib/widget-utils";
+import { formatTemplate, renderTemplateWithData } from "@/lib/widget-utils";
 
 export default function WidgetPage() {
 	const params = useParams();
@@ -22,10 +21,81 @@ export default function WidgetPage() {
 	const allWidgets = getAllWidgets();
 	const widget = allWidgets.find((w) => w.name === widgetName);
 
+	// State for controlling which sections are visible
+	const [visibleSections, setVisibleSections] = useState({
+		jsonData: true,
+		jsxSource: true,
+		constructedTemplate: true,
+		template: false,
+		jsonSchema: false,
+		outputJsonPreview: false,
+		constructedParsedResult: true,
+		parsedResult: false,
+	});
+
+	// State for editable JSX content
+	const [jsxContent, setJsxContent] = useState("");
+
+	// State for editable JSON data
+	const [jsonData, setJsonData] = useState("{}");
+
+	// Initialize JSX content when widget loads
+	useEffect(() => {
+		if (widget?.jsx) {
+			setJsxContent(widget.jsx);
+		}
+	}, [widget?.jsx]);
+
+	const toggleSection = (section: keyof typeof visibleSections) => {
+		setVisibleSections((prev) => ({
+			...prev,
+			[section]: !prev[section],
+		}));
+	};
+
 	// Handler for widget interactions
 	const handleWidgetInteraction = (widgetId: string, payload: string) => {
 		console.log("Widget interaction:", { widgetId, payload });
 	};
+
+	// Generate constructed template from JSX (reactive to jsxContent changes)
+	const constructedTemplateContent = useMemo(() => {
+		if (!jsxContent) {
+			return "";
+		}
+		try {
+			const rawTemplate = transformJsxToJson(jsxContent);
+			return formatTemplate(rawTemplate);
+		} catch (error) {
+			return `Error generating constructed template: ${error instanceof Error ? error.message : "Unknown error"}`;
+		}
+	}, [jsxContent]);
+
+	// Generate parsed result from constructed template and JSON data
+	const constructedParsedResultContent = useMemo(() => {
+		if (!constructedTemplateContent || !jsonData) {
+			return "";
+		}
+		try {
+			const data = JSON.parse(jsonData);
+			return renderTemplateWithData(constructedTemplateContent, data);
+		} catch (error) {
+			return `Error parsing template: ${error instanceof Error ? error.message : "Unknown error"}`;
+		}
+	}, [constructedTemplateContent, jsonData]);
+
+	// Generate parsed result from original template and JSON data
+	const parsedResultContent = useMemo(() => {
+		if (!widget?.template || !jsonData) {
+			return "";
+		}
+		try {
+			const data = JSON.parse(jsonData);
+			return renderTemplateWithData(formatTemplate(widget.template), data);
+		} catch (error) {
+			return `Error parsing template: ${error instanceof Error ? error.message : "Unknown error"}`;
+		}
+	}, [widget?.template, jsonData]);
 
 	if (!widget) {
 		return (
@@ -35,18 +105,11 @@ export default function WidgetPage() {
 		);
 	}
 
-	// Prepare content for different sections
-	const jsxContent = widget.jsx;
 	// Format the template to handle Jinja2 syntax and make it readable JSON
 	const templateContent = formatTemplate(widget.template);
+
 	const jsonSchemaContent = JSON.stringify(widget.jsonSchema, null, 2);
 	const outputContent = JSON.stringify(widget.outputJsonPreview, null, 2);
-
-	// Check if the output is a valid JSON structure for rendering
-	const isRenderableJson =
-		widget.outputJsonPreview &&
-		typeof widget.outputJsonPreview === "object" &&
-		"type" in widget.outputJsonPreview;
 
 	return (
 		<ResizablePanelGroup direction="horizontal" className="h-full">
@@ -76,67 +139,177 @@ export default function WidgetPage() {
 
 			<ResizableHandle />
 
-			{/* Middle Column - Code Sections */}
-			<ResizablePanel defaultSize={55} minSize={35}>
-				<div className="h-full overflow-y-auto p-4 space-y-4">
-					<CollapsibleCodeSection
-						title="Decoded JSX Source"
-						propertyName="jsx"
-						content={jsxContent || ""}
-						language="jsx"
-						editable={false}
-						defaultExpanded={true}
-					/>
-
-					<CollapsibleCodeSection
-						title="Template Structure"
-						propertyName="template"
-						content={templateContent}
-						language="json"
-						editable={false}
-						defaultExpanded={false}
-					/>
-
-					<CollapsibleCodeSection
-						title="JSON Schema"
-						propertyName="jsonSchema"
-						content={jsonSchemaContent}
-						language="json"
-						editable={false}
-						defaultExpanded={false}
-					/>
-
-					<CollapsibleCodeSection
-						title="Output JSON Preview"
-						propertyName="outputJsonPreview"
-						content={outputContent}
-						language="json"
-						editable={false}
-						defaultExpanded={false}
-					/>
-				</div>
-			</ResizablePanel>
-
-			<ResizableHandle />
-
-			{/* Right Column - Widget Preview */}
-			<ResizablePanel defaultSize={25} minSize={15} maxSize={35}>
-				<div className="h-full overflow-y-auto">
-					<div className="p-4">
-						<div className="border rounded-lg bg-muted/20 overflow-hidden">
-							{isRenderableJson ? (
-								<div className="p-4 overflow-auto max-h-[calc(100vh-8rem)]">
-									<JsonWidgetRenderer
-										jsonStructure={widget.outputJsonPreview as JsonWidgetNode}
-										onWidgetInteraction={handleWidgetInteraction}
-									/>
-								</div>
-							) : (
-								<div className="flex items-center justify-center h-32 text-muted-foreground">
-									<p>This JSON structure is not renderable as a widget.</p>
-								</div>
-							)}
+			{/* Main Column - Code Sections */}
+			<ResizablePanel defaultSize={80} minSize={50}>
+				<div className="h-full flex flex-col">
+					{/* Fixed Section Selector at Top */}
+					<div className="flex-shrink-0 p-4 border-b border-slate-200 dark:border-slate-700">
+						<div className="flex flex-wrap gap-2 p-3 bg-muted/50 rounded-lg border">
+							<span className="text-sm font-medium text-muted-foreground mr-2 self-center">
+								Show sections:
+							</span>
+							<Button
+								variant={visibleSections.jsonData ? "default" : "outline"}
+								size="sm"
+								onClick={() => toggleSection("jsonData")}
+								className="h-7 text-xs"
+							>
+								JSON Data
+							</Button>
+							<Button
+								variant={visibleSections.jsxSource ? "default" : "outline"}
+								size="sm"
+								onClick={() => toggleSection("jsxSource")}
+								className="h-7 text-xs"
+							>
+								Decoded JSX Source
+							</Button>
+							<Button
+								variant={
+									visibleSections.constructedTemplate ? "default" : "outline"
+								}
+								size="sm"
+								onClick={() => toggleSection("constructedTemplate")}
+								className="h-7 text-xs"
+							>
+								Constructed Template
+							</Button>
+							<Button
+								variant={
+									visibleSections.constructedParsedResult
+										? "default"
+										: "outline"
+								}
+								size="sm"
+								onClick={() => toggleSection("constructedParsedResult")}
+								className="h-7 text-xs"
+							>
+								Constructed Parsed Result
+							</Button>
+							<Button
+								variant={visibleSections.parsedResult ? "default" : "outline"}
+								size="sm"
+								onClick={() => toggleSection("parsedResult")}
+								className="h-7 text-xs"
+							>
+								Parsed Result
+							</Button>
+							<Button
+								variant={visibleSections.template ? "default" : "outline"}
+								size="sm"
+								onClick={() => toggleSection("template")}
+								className="h-7 text-xs"
+							>
+								Template Structure
+							</Button>
+							<Button
+								variant={visibleSections.jsonSchema ? "default" : "outline"}
+								size="sm"
+								onClick={() => toggleSection("jsonSchema")}
+								className="h-7 text-xs"
+							>
+								JSON Schema
+							</Button>
+							<Button
+								variant={
+									visibleSections.outputJsonPreview ? "default" : "outline"
+								}
+								size="sm"
+								onClick={() => toggleSection("outputJsonPreview")}
+								className="h-7 text-xs"
+							>
+								Output Preview
+							</Button>
 						</div>
+					</div>
+
+					{/* Scrollable Code Sections */}
+					<div className="flex-1 overflow-y-auto p-4 space-y-4">
+						{visibleSections.jsonData && (
+							<CodeSection
+								title="JSON Data"
+								propertyName="jsonData"
+								content={jsonData}
+								contentType="json"
+								editable={true}
+								onChange={setJsonData}
+							/>
+						)}
+
+						{visibleSections.jsxSource && (
+							<CodeSection
+								title="Decoded JSX Source"
+								propertyName="jsx"
+								content={jsxContent || ""}
+								contentType="jsx"
+								editable={true}
+								onChange={setJsxContent}
+								onWidgetInteraction={handleWidgetInteraction}
+							/>
+						)}
+
+						{visibleSections.constructedTemplate && (
+							<CodeSection
+								title="Constructed Template"
+								propertyName="constructedTemplate"
+								content={constructedTemplateContent}
+								contentType="jinja2"
+								editable={false}
+							/>
+						)}
+
+						{visibleSections.constructedParsedResult && (
+							<CodeSection
+								title="Constructed Parsed Result"
+								propertyName="constructedParsedResult"
+								content={constructedParsedResultContent}
+								contentType="json-parsed-adjacent"
+								editable={false}
+								onWidgetInteraction={handleWidgetInteraction}
+							/>
+						)}
+
+						{visibleSections.parsedResult && (
+							<CodeSection
+								title="Parsed Result"
+								propertyName="parsedResult"
+								content={parsedResultContent}
+								contentType="json-parsed-adjacent"
+								editable={false}
+								onWidgetInteraction={handleWidgetInteraction}
+							/>
+						)}
+
+						{visibleSections.template && (
+							<CodeSection
+								title="Template Structure"
+								propertyName="template"
+								content={templateContent}
+								contentType="jinja2"
+								editable={false}
+							/>
+						)}
+
+						{visibleSections.jsonSchema && (
+							<CodeSection
+								title="JSON Schema"
+								propertyName="jsonSchema"
+								content={jsonSchemaContent}
+								contentType="json"
+								editable={false}
+							/>
+						)}
+
+						{visibleSections.outputJsonPreview && (
+							<CodeSection
+								title="Output JSON Preview"
+								propertyName="outputJsonPreview"
+								content={outputContent}
+								contentType="json-parsed-adjacent"
+								editable={false}
+								onWidgetInteraction={handleWidgetInteraction}
+							/>
+						)}
 					</div>
 				</div>
 			</ResizablePanel>

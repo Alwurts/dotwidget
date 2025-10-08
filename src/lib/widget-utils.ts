@@ -63,36 +63,80 @@ export function parseDecodedContent(
  * Formats a widget template string by handling Jinja2 syntax for display.
  * Replaces template expressions temporarily to allow JSON parsing and formatting.
  */
+/**
+ * Renders a Jinja2 template with provided data using Nunjucks
+ */
+export function renderTemplateWithData(
+	templateStr: string,
+	data: Record<string, unknown>,
+): string {
+	try {
+		const nunjucks = require("nunjucks");
+
+		// Configure Nunjucks environment
+		const env = new nunjucks.Environment();
+
+		// Add the tojson filter that converts values to JSON strings
+		env.addFilter("tojson", (value: unknown) => JSON.stringify(value));
+
+		return env.renderString(templateStr, data);
+	} catch (error) {
+		return `Error rendering template: ${error instanceof Error ? error.message : "Unknown error"}`;
+	}
+}
+
 export function formatTemplate(templateStr: string): string {
 	try {
-		// The template contains Jinja2 syntax like {{ variable }} which makes it invalid JSON
-		// We need to temporarily replace these with placeholders, format the JSON, then restore
-
-		// Find all template expressions
-		const templateRegex = /\{\{[^}]+\}\}/g;
-		const placeholders: string[] = [];
+		// Preserve Jinja2 expressions during formatting
+		const jinjaPlaceholders: string[] = [];
 		let placeholderIndex = 0;
 
-		// Replace template expressions with placeholders
-		const sanitizedStr = templateStr.replace(templateRegex, (match) => {
-			const placeholder = `__TEMPLATE_PLACEHOLDER_${placeholderIndex}__`;
-			placeholders.push(match);
-			placeholderIndex++;
-			return `"${placeholder}"`;
-		});
+		// Temporarily replace Jinja2 expressions with placeholders
+		const processedStr = templateStr
+			.replace(/\{\{[^}]+\}\}/g, (match) => {
+				const placeholder = `__JINJA_${placeholderIndex}__`;
+				jinjaPlaceholders.push(match);
+				placeholderIndex++;
+				return placeholder;
+			})
+			.replace(/\{%-[^-]*-%\}/g, (match) => {
+				const placeholder = `__JINJA_${placeholderIndex}__`;
+				jinjaPlaceholders.push(match);
+				placeholderIndex++;
+				return placeholder;
+			})
+			.replace(/\{\{-[^-]*-\}\}/g, (match) => {
+				const placeholder = `__JINJA_${placeholderIndex}__`;
+				jinjaPlaceholders.push(match);
+				placeholderIndex++;
+				return placeholder;
+			});
 
-		// Now try to parse and format the JSON
-		const parsed = JSON.parse(sanitizedStr);
-		let formatted = JSON.stringify(parsed, null, 2);
+		// Apply formatting to the processed string
+		let formatted = processedStr;
 
-		// Restore the template expressions
-		placeholders.forEach((templateExpr, index) => {
-			const placeholder = `__TEMPLATE_PLACEHOLDER_${index}__`;
-			formatted = formatted.replace(`"${placeholder}"`, templateExpr);
+		// Add basic indentation and line breaks for common patterns
+		formatted = formatted
+			.replace(/,("children":\[)/g, ",\n  $1") // Indent children arrays
+			.replace(/,("type":)/g, ",\n    $1") // Indent type properties
+			.replace(/,("[^"]*":)/g, ",\n    $1") // Indent other properties
+			.replace(/(\{)(?![{\s])/g, "$1\n  ") // Add line break after opening brace
+			.replace(/(\[)/g, "$1\n    ") // Add line break after opening bracket
+			.replace(/(["\]}])([,\]}])/g, "$1$2") // Remove extra spaces before commas/brackets
+			.replace(/(\n\s*)(\n\s*)/g, "$1"); // Clean up double line breaks
+
+		// Add proper closing braces
+		formatted = formatted.replace(/(\])(?=,?)(?=[}\]])/g, "$1\n  ");
+		formatted = formatted.replace(/(\})(?=,?)(?=[}\]])/g, "$1\n");
+
+		// Restore Jinja2 expressions
+		jinjaPlaceholders.forEach((jinjaExpr, index) => {
+			formatted = formatted.replace(`__JINJA_${index}__`, jinjaExpr);
 		});
 
 		return formatted;
-	} catch {
+	} catch (error) {
+		console.warn("Template formatting failed:", error);
 		// If all formatting fails, return the original string
 		return templateStr;
 	}

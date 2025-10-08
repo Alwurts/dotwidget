@@ -116,7 +116,7 @@ export default function DecodedSourceSection({
 					<TabsContent value="code" className="mt-4">
 						<CodeEditor
 							content={content || ""}
-							language={isJSX ? "jsx" : "json"}
+							contentType={isJSX ? "jsx" : "json"}
 						/>
 					</TabsContent>
 					<TabsContent value="preview" className="mt-4">

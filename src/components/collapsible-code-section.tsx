@@ -1,66 +1,163 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { Check, Copy, Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
+import type { ContentType } from "@/types/widget-types";
 import CodeEditor from "./code-editor";
-import {
-	Collapsible,
-	CollapsibleContent,
-	CollapsibleTrigger,
-} from "./ui/collapsible";
+import { JsonWidgetRenderer } from "./json-widget-renderer";
+import { Button } from "./ui/button";
+import { WidgetRenderer } from "./widget-ui-renderer";
 
-interface CollapsibleCodeSectionProps {
+interface CodeSectionProps {
 	title: string;
 	propertyName: string;
 	content: string;
-	language?: "json" | "jsx";
+	contentType?: ContentType;
 	editable?: boolean;
-	defaultExpanded?: boolean;
+	onChange?: (value: string) => void;
+	onWidgetInteraction?: (widgetId: string, payload: string) => void;
 }
 
-export default function CollapsibleCodeSection({
+export default function CodeSection({
 	title,
 	propertyName,
 	content,
-	language = "json",
+	contentType,
 	editable = false,
-	defaultExpanded = false,
-}: CollapsibleCodeSectionProps) {
-	return (
-		<div className="flex flex-col border border-slate-200 dark:border-slate-600 rounded-lg overflow-hidden">
-			<Collapsible defaultOpen={defaultExpanded}>
-				{/* Header */}
-				<CollapsibleTrigger asChild>
-					<button
-						type="button"
-						className="w-full px-3 py-2 bg-muted/20 border-b border-slate-200 dark:border-slate-600 hover:bg-muted/30 transition-colors flex items-center justify-between text-left"
-						aria-label={`${title} section`}
-					>
-						<div className="flex items-center gap-2">
-							<ChevronRight className="w-4 h-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-90" />
-							<h3 className="text-sm font-medium text-muted-foreground">
-								{title} (widget.{propertyName})
-							</h3>
-						</div>
-						<div className="flex items-center gap-2">
-							<span className="text-xs px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded">
-								{editable ? "Editable" : "Read Only"}
-							</span>
-						</div>
-					</button>
-				</CollapsibleTrigger>
+	onChange,
+	onWidgetInteraction,
+}: CodeSectionProps) {
+	const [copied, setCopied] = useState(false);
+	const [validation, setValidation] = useState<{
+		isValid: boolean;
+		error: string | null;
+	}>({ isValid: true, error: null });
+	const [showPreview, setShowPreview] = useState(false);
 
-				{/* Content */}
-				<CollapsibleContent className="overflow-hidden">
-					<div className="pb-0">
-						<CodeEditor
-							content={content}
-							language={language}
-							editable={editable}
-							height="200px"
-						/>
+	// Determine if this content type supports preview
+	const isPreviewable =
+		contentType === "json-parsed-adjacent" || contentType === "jsx";
+
+	const copyToClipboard = async () => {
+		try {
+			await navigator.clipboard.writeText(content);
+			setCopied(true);
+			setTimeout(() => setCopied(false), 2000);
+		} catch (err) {
+			console.error("Failed to copy text: ", err);
+		}
+	};
+
+	return (
+		<div className="border border-slate-200 dark:border-slate-600 rounded-lg overflow-hidden">
+			{/* Header */}
+			<div
+				className={`px-3 border-b border-slate-200 dark:border-slate-600 flex items-center justify-between ${
+					!validation.isValid
+						? "bg-red-50 dark:bg-red-950/20 py-3"
+						: "bg-muted/20 py-2"
+				}`}
+			>
+				<div className="flex flex-col gap-1 flex-1 min-w-0">
+					<h3
+						className={`text-sm font-medium truncate ${!validation.isValid ? "text-red-600 dark:text-red-400" : "text-muted-foreground"}`}
+					>
+						{title} (widget.{propertyName})
+						{!validation.isValid && (
+							<span className="ml-1 text-xs">
+								❌ Invalid {(contentType || "json").toUpperCase()}
+							</span>
+						)}
+					</h3>
+					{!validation.isValid && validation.error && (
+						<div className="text-xs text-red-600 dark:text-red-400 font-mono bg-red-50 dark:bg-red-950/30 px-2 py-1 rounded border border-red-200 dark:border-red-800 max-w-full overflow-hidden">
+							{validation.error}
+						</div>
+					)}
+				</div>
+				<div className="flex items-center gap-2">
+					{isPreviewable && (
+						<Button
+							variant="ghost"
+							size="sm"
+							onClick={() => setShowPreview(!showPreview)}
+							className="h-6 w-6 p-0"
+							title={showPreview ? "Show code" : "Show preview"}
+						>
+							{showPreview ? (
+								<EyeOff className="w-3 h-3" />
+							) : (
+								<Eye className="w-3 h-3" />
+							)}
+						</Button>
+					)}
+					<Button
+						variant="ghost"
+						size="sm"
+						onClick={copyToClipboard}
+						className="h-6 w-6 p-0"
+						title="Copy to clipboard"
+					>
+						{copied ? (
+							<Check className="w-3 h-3 text-green-600" />
+						) : (
+							<Copy className="w-3 h-3" />
+						)}
+					</Button>
+					<span className="text-xs px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded">
+						{showPreview ? "Preview" : editable ? "Editable" : "Read Only"}
+					</span>
+				</div>
+			</div>
+
+			{/* Content */}
+			<div className="h-64 overflow-hidden">
+				{showPreview && isPreviewable ? (
+					<div className="p-4 h-full overflow-auto">
+						{contentType === "json-parsed-adjacent" ? (
+							(() => {
+								try {
+									const jsonData = JSON.parse(content);
+									const isRenderable =
+										jsonData &&
+										typeof jsonData === "object" &&
+										"type" in jsonData;
+									return isRenderable ? (
+										<JsonWidgetRenderer
+											jsonStructure={jsonData}
+											onWidgetInteraction={onWidgetInteraction || (() => {})}
+										/>
+									) : (
+										<div className="flex items-center justify-center h-full text-muted-foreground">
+											<p>This JSON structure is not renderable as a widget.</p>
+										</div>
+									);
+								} catch {
+									return (
+										<div className="flex items-center justify-center h-full text-red-500">
+											<p>Invalid JSON content</p>
+										</div>
+									);
+								}
+							})()
+						) : contentType === "jsx" ? (
+							<WidgetRenderer
+								jsxString={content}
+								onWidgetInteraction={onWidgetInteraction || (() => {})}
+							/>
+						) : null}
 					</div>
-				</CollapsibleContent>
-			</Collapsible>
+				) : (
+					<CodeEditor
+						content={content}
+						contentType={contentType}
+						editable={editable}
+						height="256px"
+						onChange={onChange}
+						onValidationChange={setValidation}
+					/>
+				)}
+			</div>
 		</div>
 	);
 }
