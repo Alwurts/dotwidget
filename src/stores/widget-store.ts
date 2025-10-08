@@ -1,21 +1,13 @@
 // src/stores/widget-store.ts
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { getAllWidgets } from "@/lib/load-all-widgets";
 import { unpackWidgetFile } from "@/lib/widget-engine";
 import type { WidgetFile, WidgetSource } from "@/types/widget-engine";
 
-// This is the shape of a widget being actively edited by the user.
-export interface EditableWidget extends WidgetSource {
-	isModified: boolean; // Flag to show if it's different from the default
-	isDefault: boolean; // Is this a read-only default widget?
-}
-
 interface WidgetState {
-	widgets: Record<string, EditableWidget>; // A map of id -> EditableWidget
+	widgets: Record<string, WidgetSource>; // A map of id -> EditableWidget
 	activeWidgetId: string | null;
-	loadDefaults: () => void;
-	createWidgetFromDefault: (baseWidgetFile: WidgetFile) => EditableWidget;
+	createAndActivateWidgetFromDefault: (baseWidgetFile: WidgetFile) => string;
 	updateWidgetSource: (
 		id: string,
 		newView: string,
@@ -31,43 +23,21 @@ export const useWidgetStore = create<WidgetState>()(
 			widgets: {},
 			activeWidgetId: null,
 
-			loadDefaults: () => {
-				const defaultFiles = getAllWidgets();
-				const defaultWidgets: Record<string, EditableWidget> = {};
-
-				for (const file of defaultFiles) {
-					try {
-						const source = unpackWidgetFile(file);
-						defaultWidgets[source.id] = {
-							...source,
-							isModified: false,
-							isDefault: true,
-						};
-					} catch (error) {
-						console.error(`Failed to load default widget ${file.name}:`, error);
-					}
-				}
-
-				set((state) => ({
-					widgets: { ...defaultWidgets, ...state.widgets },
-				}));
-			},
-
-			createWidgetFromDefault: (baseWidgetFile: WidgetFile) => {
+			createAndActivateWidgetFromDefault: (baseWidgetFile: WidgetFile) => {
 				const source = unpackWidgetFile(baseWidgetFile);
-				const newWidget: EditableWidget = {
+				const newId = `user_${crypto.randomUUID()}`;
+				const newWidget: WidgetSource = {
 					...source,
-					id: `user_${crypto.randomUUID()}`, // Create a new unique ID for the copy
+					id: newId, // Use the new unique ID
 					name: `${source.name} (Copy)`,
-					isModified: false,
-					isDefault: false,
 				};
 
 				set((state) => ({
-					widgets: { ...state.widgets, [newWidget.id]: newWidget },
+					widgets: { ...state.widgets, [newId]: newWidget },
+					activeWidgetId: newId, // Set as active
 				}));
 
-				return newWidget;
+				return newId;
 			},
 
 			updateWidgetSource: (
@@ -77,7 +47,7 @@ export const useWidgetStore = create<WidgetState>()(
 			) => {
 				set((state) => {
 					const widgetToUpdate = state.widgets[id];
-					if (!widgetToUpdate || widgetToUpdate.isDefault) {
+					if (!widgetToUpdate) {
 						return state; // Cannot edit defaults
 					}
 
@@ -91,7 +61,6 @@ export const useWidgetStore = create<WidgetState>()(
 								defaultState:
 									(newDefaultState as Record<string, unknown>) ||
 									widgetToUpdate.defaultState,
-								isModified: true,
 							},
 						},
 					};
@@ -101,7 +70,7 @@ export const useWidgetStore = create<WidgetState>()(
 			deleteWidget: (id: string) => {
 				set((state) => {
 					const widgetToDelete = state.widgets[id];
-					if (!widgetToDelete || widgetToDelete.isDefault) {
+					if (!widgetToDelete) {
 						return state; // Cannot delete defaults
 					}
 

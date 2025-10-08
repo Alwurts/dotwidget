@@ -33,8 +33,17 @@ export function packageWidgetFile(source: WidgetSource): WidgetFile {
  */
 export function unpackWidgetFile(file: WidgetFile): WidgetSource {
 	try {
-		const decodedString = atob(file.encodedWidget);
-		return JSON.parse(decodedString) as WidgetSource;
+		const encodedWidget = file.encodedWidget;
+		const standardBase64EncodedWidget = encodedWidget
+			.replace(/-/g, "+")
+			.replace(/_/g, "/");
+		const paddingNeeded = (4 - (standardBase64EncodedWidget.length % 4)) % 4;
+		const paddedBase64EncodedWidget =
+			standardBase64EncodedWidget + "=".repeat(paddingNeeded);
+		const decodedString = atob(paddedBase64EncodedWidget);
+
+		const widgetSource: WidgetSource = JSON.parse(decodedString);
+		return widgetSource;
 	} catch (error) {
 		console.error(`Failed to unpack widget "${file.name}":`, error);
 		throw new Error("Invalid encoded widget content.");

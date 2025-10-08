@@ -4,17 +4,24 @@
 import { useMemo } from "react";
 import { WidgetRenderer } from "@/components/widget-renderer";
 import * as WidgetEngine from "@/lib/widget-engine";
-import type { EditableWidget } from "@/stores/widget-store";
+import type { WidgetSource } from "@/types/widget-engine";
 
 interface PreviewPanelProps {
-	widget: EditableWidget;
+	widget: WidgetSource;
 }
 
 export function PreviewPanel({ widget }: PreviewPanelProps) {
 	const renderedUINode = useMemo(() => {
 		try {
 			const template = WidgetEngine.deriveTemplateFromJsx(widget.view);
-			return WidgetEngine.renderTemplate(template, widget.defaultState || {});
+			console.log("template", template);
+			console.log("widget.defaultState", widget.defaultState);
+			const renderedUINode = WidgetEngine.renderTemplate(
+				template,
+				widget.defaultState || {},
+			);
+			console.log("renderedUINode", renderedUINode);
+			return renderedUINode;
 		} catch (error) {
 			console.error("Preview rendering error:", error);
 			return null;

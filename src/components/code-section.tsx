@@ -2,9 +2,9 @@
 
 import { Check, Copy, Eye, EyeOff, Monitor, Smartphone } from "lucide-react";
 import { useState } from "react";
-import type { ContentType } from "@/types/widget-types";
+import type { ContentType } from "@/types/widget-engine";
 import CodeEditor from "./code-editor";
-import { JsonWidgetRenderer } from "./json-widget-renderer";
+import { JSXWidgetRenderer } from "./jsx-widget-renderer";
 import { Button } from "./ui/button";
 import {
 	Select,
@@ -13,7 +13,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "./ui/select";
-import { JSXWidgetRenderer } from "./jsx-widget-renderer";
+import { WidgetRenderer } from "./widget-renderer";
 
 interface CodeSectionProps {
 	title: string;
@@ -191,9 +191,9 @@ export default function CodeSection({
 											typeof jsonData === "object" &&
 											"type" in jsonData;
 										return isRenderable ? (
-											<JsonWidgetRenderer
-												jsonStructure={jsonData}
-												onWidgetInteraction={onWidgetInteraction || (() => {})}
+											<WidgetRenderer
+												uiNode={jsonData}
+												onInteraction={onWidgetInteraction || (() => {})}
 											/>
 										) : (
 											<div className="flex items-center justify-center h-full text-muted-foreground">

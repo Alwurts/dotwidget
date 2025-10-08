@@ -3,11 +3,11 @@
 
 import { useState } from "react";
 import CodeSection from "@/components/code-section";
-import type { EditableWidget } from "@/stores/widget-store";
 import { useWidgetStore } from "@/stores/widget-store";
+import type { WidgetSource } from "@/types/widget-engine";
 
 interface CodePanelProps {
-	widget: EditableWidget;
+	widget: WidgetSource;
 }
 
 export function CodePanel({ widget }: CodePanelProps) {

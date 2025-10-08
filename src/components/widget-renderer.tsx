@@ -54,7 +54,7 @@ function renderNode(
 
 	// Use React.createElement to avoid TypeScript issues with dynamic components
 	return React.createElement(
-		Component as any,
+		Component as React.ElementType,
 		{ key: index, ...enhancedProps },
 		...renderedChildren,
 	);

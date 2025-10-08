@@ -1,7 +1,9 @@
 "use client";
 
+import type { WidgetUINode } from "@/types/widget-engine";
 import { Badge } from "./ui/badge";
 import { Card, CardContent } from "./ui/card";
+import { WidgetRenderer } from "./widget-renderer";
 
 interface WidgetCardProps {
 	name: string;
@@ -25,7 +27,7 @@ export default function WidgetCard({
 		"type" in outputJsonPreview;
 
 	// Handler for widget interactions (prevent card click propagation)
-	const _handleWidgetInteraction = (widgetId: string, payload: string) => {
+	const handleWidgetInteraction = (widgetId: string, payload: string) => {
 		console.log("Widget interaction in card:", { widgetId, payload });
 		// Prevent the card click from firing
 	};
@@ -41,8 +43,11 @@ export default function WidgetCard({
 				{/* Widget Preview */}
 				<div className="min-h-[100px] flex items-center justify-center mb-3">
 					{isRenderable ? (
-						<div className="w-full flex items-center justify-center text-sm text-muted-foreground">
-							Widget preview temporarily disabled
+						<div className="w-full">
+							<WidgetRenderer
+								uiNode={outputJsonPreview as WidgetUINode}
+								onInteraction={handleWidgetInteraction}
+							/>
 						</div>
 					) : (
 						<div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">

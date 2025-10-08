@@ -9,19 +9,28 @@ export interface WidgetSource {
 	name: string;
 	view: string; // The raw JSX string for the widget's UI
 	defaultState?: Record<string, unknown>; // The default data to render the widget with
+	states?: Record<string, unknown>[]; // The states to render the widget with
+}
+
+/**
+ * Base interface for widget file formats (both legacy and new).
+ */
+export interface BaseWidget {
+	version: string;
+	name: string;
+	template: string;
+	jsonSchema: unknown;
+	outputJsonPreview: unknown;
+	encodedWidget: string;
 }
 
 /**
  * The distributable .widget file format.
  * This is the complete, self-contained object that is imported/exported.
  */
-export interface WidgetFile {
-	version: string;
-	name: string;
-	template: string; // Jinja2 template string, derived from WidgetSource.view
+export interface WidgetFile extends BaseWidget {
 	jsonSchema: object; // JSON Schema object, derived from WidgetSource.view
 	outputJsonPreview: object; // A pre-rendered UI Node for quick previews
-	encodedWidget: string; // The Base64 encoded WidgetSource
 }
 
 // --- Type Aliases for Clarity ---
@@ -38,3 +47,10 @@ export type WidgetUINode = {
 	children?: WidgetUINode[];
 	[key: string]: unknown;
 };
+
+// Content types for code sections that determine preview capabilities
+export type ContentType =
+	| "json" // Regular JSON data, not renderable
+	| "json-parsed-adjacent" // JSON that can be rendered as a widget (output preview, parsed results)
+	| "jsx" // JSX source code, renderable
+	| "jinja2"; // Template syntax, not renderable

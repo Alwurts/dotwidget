@@ -6,7 +6,7 @@ import { EditorView as EditorViewType } from "@codemirror/view";
 import { basicSetup, EditorView } from "codemirror";
 import { useEffect, useMemo, useRef } from "react";
 import { formatTemplate } from "@/lib/widget-utils";
-import type { ContentType } from "@/types/widget-types";
+import type { ContentType } from "@/types/widget-engine";
 
 interface CodeEditorProps {
 	content: string;

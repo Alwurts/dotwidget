@@ -11,15 +11,23 @@ import {
 	ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { transformJsxToJson } from "@/lib/jsx-to-template";
-import { getAllDecodedWidgets } from "@/lib/load-all-widgets";
-import { formatTemplate, renderTemplateWithData } from "@/lib/widget-utils";
+import { getAllWidgetFiles } from "@/lib/load-widget-files";
+import {
+	deriveTemplateFromJsx,
+	renderTemplate,
+	unpackWidgetFile,
+} from "@/lib/widget-engine";
+import type { WidgetSource } from "@/types/widget-engine";
 
 export default function WidgetPage() {
 	const params = useParams();
 	const widgetName = params.name as string;
 
-	const allWidgets = getAllDecodedWidgets();
-	const widget = allWidgets.find((w) => w.name === widgetName);
+	const allWidgets = getAllWidgetFiles();
+	const widgetFile = allWidgets.find((w) => w.name === widgetName);
+	const widget: WidgetSource | undefined = widgetFile
+		? unpackWidgetFile(widgetFile)
+		: undefined;
 
 	// State for controlling which sections are visible
 	const [visibleSections, setVisibleSections] = useState({
@@ -38,25 +46,25 @@ export default function WidgetPage() {
 
 	// State for editable JSON data
 	const [jsonData, setJsonData] = useState(() => {
-		// Use defaultState from the decoded widget content
-		if (widget?.decodedWidget?.defaultState) {
-			return JSON.stringify(widget.decodedWidget.defaultState, null, 2);
+		// Use defaultState from the widget source
+		if (widget?.defaultState) {
+			return JSON.stringify(widget.defaultState, null, 2);
 		}
 		return "{}";
 	});
 
 	// Initialize JSX content when widget loads
 	useEffect(() => {
-		if (widget?.decodedWidget?.view) {
-			setJsxContent(widget.decodedWidget.view);
+		if (widget?.view) {
+			setJsxContent(widget.view);
 		}
-	}, [widget?.decodedWidget?.view]);
+	}, [widget?.view]);
 
 	// Initialize JSON data when widget loads
 	useEffect(() => {
-		// Use defaultState from the decoded widget content
-		if (widget?.decodedWidget?.defaultState) {
-			setJsonData(JSON.stringify(widget.decodedWidget.defaultState, null, 2));
+		// Use defaultState from the widget source
+		if (widget?.defaultState) {
+			setJsonData(JSON.stringify(widget.defaultState, null, 2));
 		} else if (widget && jsonData === "{}") {
 			// Keep existing data if widget doesn't have defaultState and we already have data
 			setJsonData("{}");
@@ -81,8 +89,7 @@ export default function WidgetPage() {
 			return "";
 		}
 		try {
-			const rawTemplate = transformJsxToJson(jsxContent);
-			return formatTemplate(rawTemplate);
+			return transformJsxToJson(jsxContent);
 		} catch (error) {
 			return `Error generating constructed template: ${error instanceof Error ? error.message : "Unknown error"}`;
 		}
@@ -95,7 +102,8 @@ export default function WidgetPage() {
 		}
 		try {
 			const data = JSON.parse(jsonData);
-			return renderTemplateWithData(constructedTemplateContent, data);
+			const rendered = renderTemplate(constructedTemplateContent, data);
+			return JSON.stringify(rendered, null, 2);
 		} catch (error) {
 			return `Error parsing template: ${error instanceof Error ? error.message : "Unknown error"}`;
 		}
@@ -103,16 +111,18 @@ export default function WidgetPage() {
 
 	// Generate parsed result from original template and JSON data
 	const parsedResultContent = useMemo(() => {
-		if (!widget?.template || !jsonData) {
+		if (!widget?.view || !jsonData) {
 			return "";
 		}
 		try {
 			const data = JSON.parse(jsonData);
-			return renderTemplateWithData(formatTemplate(widget.template), data);
+			const template = deriveTemplateFromJsx(widget.view);
+			const rendered = renderTemplate(template, data);
+			return JSON.stringify(rendered, null, 2);
 		} catch (error) {
 			return `Error parsing template: ${error instanceof Error ? error.message : "Unknown error"}`;
 		}
-	}, [widget?.template, jsonData]);
+	}, [widget?.view, jsonData]);
 
 	if (!widget) {
 		return (
@@ -122,11 +132,15 @@ export default function WidgetPage() {
 		);
 	}
 
-	// Format the template to handle Jinja2 syntax and make it readable JSON
-	const templateContent = formatTemplate(widget.template);
+	// Get the raw template content - formatting will be handled by CodeSection
+	const templateContent = widgetFile?.template;
 
-	const jsonSchemaContent = JSON.stringify(widget.jsonSchema, null, 2);
-	const outputContent = JSON.stringify(widget.outputJsonPreview, null, 2);
+	const jsonSchemaContent = widgetFile
+		? JSON.stringify(widgetFile.jsonSchema, null, 2)
+		: "";
+	const outputContent = widgetFile
+		? JSON.stringify(widgetFile.outputJsonPreview, null, 2)
+		: "";
 
 	return (
 		<ResizablePanelGroup direction="horizontal" className="h-full">
@@ -312,7 +326,7 @@ export default function WidgetPage() {
 							<CodeSection
 								title="Template Structure"
 								propertyName="template"
-								content={templateContent}
+								content={templateContent || ""}
 								contentType="jinja2"
 								editable={false}
 							/>

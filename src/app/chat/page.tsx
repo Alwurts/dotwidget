@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { Chat } from "@/components/chat/chat";
-import { getAllWidgets } from "@/lib/load-all-widgets";
+import { getAllWidgetFiles } from "@/lib/load-widget-files";
 import type { AIUIMessage } from "@/types/ai";
-import type { WidgetFile } from "@/types/widget-engine";
+import type { BaseWidget } from "@/types/widget-engine";
 
 export default function ChatPage() {
-	const [selectedWidget, setSelectedWidget] = useState<WidgetFile | null>(null);
-	const allWidgets = getAllWidgets();
+	const [selectedWidget, setSelectedWidget] = useState<BaseWidget | null>(null);
+	const allWidgets = getAllWidgetFiles();
 	const initialMessages: AIUIMessage[] = [];
 
 	return (
