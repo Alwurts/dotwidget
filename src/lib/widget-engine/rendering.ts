@@ -12,7 +12,7 @@ import type { WidgetTemplate, WidgetUINode } from "@/types/widget-engine";
 export function renderTemplate(
 	template: WidgetTemplate,
 	data: Record<string, unknown>,
-): WidgetUINode {
+): WidgetUINode | null {
 	try {
 		// Configure Nunjucks environment
 		const env = new nunjucks.Environment(null, { autoescape: false });
@@ -27,9 +27,7 @@ export function renderTemplate(
 		return removeEmptyChildren(result);
 	} catch (error) {
 		console.error("Template rendering failed:", error);
-		throw new Error(
-			`Failed to render template: ${error instanceof Error ? error.message : "Unknown error"}`,
-		);
+		return null;
 	}
 }
 

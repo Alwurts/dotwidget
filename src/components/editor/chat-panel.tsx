@@ -25,7 +25,7 @@ export function ChatPanel({ widgetSource }: ChatPanelProps) {
 				chatId={chatId}
 				widgetSource={widgetSource}
 				initialMessages={initialMessages}
-				selectedWidget={packagedWidget}
+				packagedWidget={packagedWidget}
 			/>
 		</div>
 	);

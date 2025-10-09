@@ -116,6 +116,9 @@ export default function WidgetPage() {
 		try {
 			const data = JSON.parse(jsonData);
 			const template = deriveTemplateFromJsx(widget.view);
+			if (!template) {
+				return "";
+			}
 			const rendered = renderTemplate(template, data);
 			return JSON.stringify(rendered, null, 2);
 		} catch (error) {
@@ -289,15 +292,16 @@ export default function WidgetPage() {
 							/>
 						)}
 
-						{visibleSections.constructedTemplate && (
-							<CodeEditorAndPreview
-								title="Constructed Template"
-								propertyName="constructedTemplate"
-								content={constructedTemplateContent}
-								contentType="jinja2"
-								editable={false}
-							/>
-						)}
+						{visibleSections.constructedTemplate &&
+							constructedTemplateContent && (
+								<CodeEditorAndPreview
+									title="Constructed Template"
+									propertyName="constructedTemplate"
+									content={constructedTemplateContent}
+									contentType="jinja2"
+									editable={false}
+								/>
+							)}
 
 						{visibleSections.constructedParsedResult && (
 							<CodeEditorAndPreview

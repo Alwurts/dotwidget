@@ -1,4 +1,3 @@
-// src/lib/widget-engine/packaging.ts
 import type { WidgetFile, WidgetSource } from "@/types/widget-engine";
 import { deriveTemplateFromJsx } from "./jsx-derivation";
 import { renderTemplate } from "./rendering";
@@ -9,29 +8,38 @@ import { deriveSchemaFromJson } from "./schema-derivation";
  * @param source - The editable source content of the widget.
  * @returns A complete WidgetFile object.
  */
-export function packageWidgetFile(source: WidgetSource): WidgetFile {
+export function packageWidgetFile(source: WidgetSource): WidgetFile | null {
 	const template = deriveTemplateFromJsx(source.view);
 	const jsonSchema = source.defaultState
 		? deriveSchemaFromJson(source.defaultState)
 		: {};
 
-	let outputJsonPreview: object;
+	if (!template) {
+		return null;
+	}
+
+	let outputJsonPreview: object | null = null;
 
 	try {
 		outputJsonPreview = renderTemplate(template, source.defaultState || {});
 	} catch (error) {
 		console.error("Failed to render template:", error);
-		outputJsonPreview = {};
 	}
 
-	const encodedWidget = btoa(JSON.stringify(source)); // Standard Base64
+	let encodedWidget: string | null = null;
+	try {
+		encodedWidget = btoa(JSON.stringify(source));
+	} catch (error) {
+		console.error("Failed to encode widget:", error);
+		return null;
+	}
 
 	return {
 		version: "1.0", // or manage this version somehow
 		name: source.name,
 		template,
 		jsonSchema,
-		outputJsonPreview,
+		outputJsonPreview: outputJsonPreview || {},
 		encodedWidget,
 	};
 }

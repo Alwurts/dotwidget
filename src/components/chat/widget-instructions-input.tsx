@@ -6,10 +6,12 @@ import type { WidgetSource } from "@/types/widget-engine";
 
 interface WidgetInstructionsInputProps {
 	widgetSource: WidgetSource;
+	disabled?: boolean;
 }
 
 export function WidgetInstructionsInput({
 	widgetSource,
+	disabled = false,
 }: WidgetInstructionsInputProps) {
 	const widgetId = widgetSource.id;
 	const instructions = widgetSource.instructions;
@@ -34,6 +36,7 @@ export function WidgetInstructionsInput({
 				}
 				rows={3}
 				placeholder="Add any extra instructions for the AI..."
+				disabled={disabled}
 			/>
 		</div>
 	);

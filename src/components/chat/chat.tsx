@@ -8,12 +8,12 @@ export function Chat({
 	chatId,
 	widgetSource,
 	initialMessages,
-	selectedWidget,
+	packagedWidget,
 }: {
 	chatId: string;
 	widgetSource: WidgetSource;
 	initialMessages: AIUIMessage[];
-	selectedWidget: BaseWidget;
+	packagedWidget: BaseWidget | null;
 }) {
 	// const widgets = useWidgetStore((state) => state.widgets);
 	// const widget = widgetId ? widgets[widgetId] : null;
@@ -22,26 +22,15 @@ export function Chat({
 	return (
 		<div className="flex-1 flex flex-col h-full">
 			<ChatHeader />
-			<WidgetInstructionsInput widgetSource={widgetSource} />
-			{selectedWidget ? (
-				<ChatMain
-					initialMessages={initialMessages}
-					chatId={chatId}
-					selectedWidget={selectedWidget}
-				/>
-			) : (
-				<div className="flex-1 flex items-center justify-center">
-					<div className="text-center space-y-4">
-						<h3 className="text-xl font-semibold text-muted-foreground">
-							Select a Widget
-						</h3>
-						<p className="text-muted-foreground max-w-sm">
-							Choose a widget from the left panel to start chatting about its
-							structure and functionality.
-						</p>
-					</div>
-				</div>
-			)}
+			<WidgetInstructionsInput
+				widgetSource={widgetSource}
+				disabled={!packagedWidget}
+			/>
+			<ChatMain
+				initialMessages={initialMessages}
+				chatId={chatId}
+				packagedWidget={packagedWidget}
+			/>
 		</div>
 	);
 }

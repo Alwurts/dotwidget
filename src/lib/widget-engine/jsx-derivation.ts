@@ -11,27 +11,32 @@ interface IntermediateNode {
 	[key: string]: unknown;
 }
 
-export function deriveTemplateFromJsx(jsx: string): WidgetTemplate {
-	const ast = babel.parse(jsx, {
-		sourceType: "module",
-		plugins: ["jsx", "typescript"],
-	});
+export function deriveTemplateFromJsx(jsx: string): WidgetTemplate | null {
+	try {
+		const ast = babel.parse(jsx, {
+			sourceType: "module",
+			plugins: ["jsx", "typescript"],
+		});
 
-	let result: IntermediateNode | null = null;
-	traverse(ast, {
-		JSXElement(path: NodePath<t.JSXElement>) {
-			if (!result) {
-				result = processJsxElement(path.node);
-				path.stop();
-			}
-		},
-	});
+		let result: IntermediateNode | null = null;
+		traverse(ast, {
+			JSXElement(path: NodePath<t.JSXElement>) {
+				if (!result) {
+					result = processJsxElement(path.node);
+					path.stop();
+				}
+			},
+		});
 
-	if (!result) {
-		throw new Error("No valid JSX element found in the input string.");
+		if (!result) {
+			return null;
+		}
+
+		return serializeToTemplate(result);
+	} catch (error) {
+		console.error("Failed to derive template from JSX:", error);
+		return null;
 	}
-
-	return serializeToTemplate(result);
 }
 
 function processJsxElement(node: t.JSXElement): IntermediateNode {

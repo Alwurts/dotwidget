@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderOpen, Upload } from "lucide-react";
+import { FolderOpen, Plus, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +22,6 @@ import {
 } from "@/components/widget/widget-area";
 import WidgetCard from "@/components/widget/widget-card";
 import { getAllWidgetFiles } from "@/lib/load-widget-files";
-import { createId } from "@/lib/utils";
 import { unpackWidgetFile } from "@/lib/widget-engine/packaging";
 import { useWidgetStore } from "@/stores/widget-store";
 import type { WidgetFile, WidgetSource } from "@/types/widget-engine";
@@ -40,8 +39,13 @@ export function EditorManagerDialog({
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const [importing, setImporting] = useState(false);
 
-	const { widgets, createWidgetFromDefault, setActiveWidgetId } =
-		useWidgetStore();
+	const {
+		widgets,
+		createWidgetFromDefault,
+		createEmptyWidget,
+		importWidget,
+		setActiveWidgetId,
+	} = useWidgetStore();
 
 	const defaultWidgets = getAllWidgetFiles();
 
@@ -54,6 +58,13 @@ export function EditorManagerDialog({
 	const handleSelectUserWidget = (widgetId: string) => {
 		setActiveWidgetId(widgetId);
 		router.push(`/?widget=${widgetId}`);
+		onOpenChange(false);
+	};
+
+	const handleCreateEmptyWidget = () => {
+		const newId = createEmptyWidget();
+		setActiveWidgetId(newId);
+		router.push(`/?widget=${newId}`);
 		onOpenChange(false);
 	};
 
@@ -79,22 +90,7 @@ export function EditorManagerDialog({
 				throw new Error("Invalid widget file format");
 			}
 
-			const widgetSource = unpackWidgetFile(widgetFile);
-			const newId = `user_${createId()}`;
-			const newWidget: WidgetSource = {
-				...widgetSource,
-				id: newId,
-				name: `${widgetSource.name} (Imported)`,
-			};
-
-			// Add to store and activate
-			const { updateWidgetSource } = useWidgetStore.getState();
-			updateWidgetSource({
-				id: newId,
-				newView: newWidget.view,
-				newDefaultState: newWidget.defaultState,
-				newInstructions: newWidget.instructions,
-			});
+			const newId = importWidget(widgetFile);
 
 			setActiveWidgetId(newId);
 			router.push(`/?widget=${newId}`);
@@ -124,13 +120,20 @@ export function EditorManagerDialog({
 					<div>
 						<DialogTitle>Widget Manager</DialogTitle>
 						<DialogDescription>
-							Select a widget to edit or create from a template.
+							Select a widget to edit, create from a template, or create a new
+							empty widget.
 						</DialogDescription>
 					</div>
-					<Button onClick={handleImportWidget} disabled={importing} size="sm">
-						<Upload className="w-4 h-4 mr-2" />
-						{importing ? "Importing..." : "Import"}
-					</Button>
+					<div className="flex gap-2">
+						<Button onClick={handleCreateEmptyWidget} size="sm">
+							<Plus className="w-4 h-4 mr-2" />
+							Create Empty
+						</Button>
+						<Button onClick={handleImportWidget} disabled={importing} size="sm">
+							<Upload className="w-4 h-4 mr-2" />
+							{importing ? "Importing..." : "Import"}
+						</Button>
+					</div>
 				</DialogHeader>
 
 				<input

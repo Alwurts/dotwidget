@@ -2,13 +2,16 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { createId } from "@/lib/utils";
-import type { WidgetSource } from "@/types/widget-engine";
+import { unpackWidgetFile } from "@/lib/widget-engine/packaging";
+import type { WidgetFile, WidgetSource } from "@/types/widget-engine";
 
 interface WidgetState {
 	widgets: Record<string, WidgetSource>; // A map of id -> EditableWidget
 	activeWidgetId: string | null;
 	isWidgetManagerOpen: boolean;
 	createWidgetFromDefault: (baseWidgetFile: WidgetSource) => string;
+	createEmptyWidget: () => string;
+	importWidget: (widgetFile: WidgetFile) => string;
 	updateWidgetSource: ({
 		id,
 		newView,
@@ -40,6 +43,39 @@ export const useWidgetStore = create<WidgetState>()(
 					...source,
 					id: newId, // Use the new unique ID
 					name: `${source.name} (Copy)`,
+				};
+
+				set((state) => ({
+					widgets: { ...state.widgets, [newId]: newWidget },
+				}));
+
+				return newId;
+			},
+
+			createEmptyWidget: () => {
+				const newId = createId();
+				const newWidget: WidgetSource = {
+					id: newId,
+					name: "New Widget",
+					view: "",
+					defaultState: {},
+					instructions: "",
+				};
+
+				set((state) => ({
+					widgets: { ...state.widgets, [newId]: newWidget },
+				}));
+
+				return newId;
+			},
+
+			importWidget: (widgetFile) => {
+				const widgetSource = unpackWidgetFile(widgetFile);
+				const newId = createId();
+				const newWidget: WidgetSource = {
+					...widgetSource,
+					id: newId,
+					name: widgetSource.name,
 				};
 
 				set((state) => ({

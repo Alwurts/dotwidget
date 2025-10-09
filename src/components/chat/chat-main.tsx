@@ -19,11 +19,11 @@ import type { BaseWidget } from "@/types/widget-engine";
 export function ChatMain({
 	initialMessages,
 	chatId,
-	selectedWidget,
+	packagedWidget,
 }: {
 	initialMessages: AIUIMessage[];
 	chatId: string;
-	selectedWidget: BaseWidget;
+	packagedWidget: BaseWidget | null;
 }) {
 	const { messages, sendMessage, status, stop } = useChat<AIUIMessage>({
 		id: chatId,
@@ -43,7 +43,7 @@ export function ChatMain({
 			{ text: input },
 			{
 				body: {
-					selectedWidget,
+					packagedWidget,
 				},
 			},
 		);
@@ -67,7 +67,7 @@ export function ChatMain({
 					) : (
 						<div className="flex flex-1 flex-col items-center justify-center">
 							<div className="text-center text-xl font-bold text-muted-foreground">
-								Test Chat
+								{packagedWidget ? "Test Chat" : "Please check your widget code"}
 							</div>
 						</div>
 					)}
@@ -79,12 +79,10 @@ export function ChatMain({
 					onChange={(e) => setInput(e.target.value)}
 					onSubmit={handleSendMessage}
 					loading={isAIStreaming}
-					onStop={() => {
-						stop();
-					}}
+					onStop={packagedWidget ? () => stop() : undefined}
 				>
 					<ChatInputTextArea
-						disabled={isAIStreaming}
+						disabled={isAIStreaming || !packagedWidget}
 						placeholder="Type a message..."
 					/>
 					<ChatInputSubmit />

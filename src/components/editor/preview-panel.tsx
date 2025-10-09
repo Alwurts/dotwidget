@@ -8,11 +8,11 @@ import {
 	AppHeaderTitle,
 } from "@/components/layout/app-header";
 import { ScrollArea } from "@/components/ui/scroll-area";
-
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { WidgetSourcePreview } from "@/components/widget/widget-source-preview";
 import { cn } from "@/lib/utils";
 import type { WidgetSource } from "@/types/widget-engine";
+import { AIInstructionInput } from "./ai-instruction-input"; // <-- Import the new component
 
 interface PreviewPanelProps {
 	widget: WidgetSource;
@@ -61,8 +61,10 @@ export function PreviewPanel({ widget }: PreviewPanelProps) {
 				</ToggleGroup>
 			</AppHeader>
 
-			<div className="flex-1 overflow-hidden p-4 bg-muted">
-				<ScrollArea className="h-full">
+			{/* Main content area */}
+			<div className="flex-1 flex flex-col bg-muted overflow-hidden">
+				{/* Scrollable preview area */}
+				<ScrollArea className="flex-1 p-4">
 					<div className="flex justify-center items-start p-4 min-h-full">
 						<div
 							className={cn(
@@ -74,6 +76,9 @@ export function PreviewPanel({ widget }: PreviewPanelProps) {
 						</div>
 					</div>
 				</ScrollArea>
+
+				{/* AI Instruction Input at the bottom */}
+				<AIInstructionInput widgetId={widget.id} />
 			</div>
 		</div>
 	);

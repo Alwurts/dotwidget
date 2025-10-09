@@ -42,6 +42,9 @@ function TemplateDeriveAndRender({
 	const renderedUINode = useMemo(() => {
 		try {
 			const template = WidgetEngine.deriveTemplateFromJsx(jsxContent);
+			if (!template) {
+				return null;
+			}
 			const defaultState = JSON.parse(jsonData);
 			const renderedUINode = WidgetEngine.renderTemplate(
 				template,
