@@ -1,11 +1,10 @@
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
 export function WidgetArea({
 	children,
 	className,
 }: React.ComponentProps<"div">) {
-	return <div className={cn("", className)}>{children}</div>;
+	return <div className={cn("space-y-4", className)}>{children}</div>;
 }
 
 export function WidgetAreaHeader({
@@ -31,12 +30,6 @@ export function WidgetAreaDescription({
 	className,
 }: React.ComponentProps<"p">) {
 	return <p className={cn("text-muted-foreground", className)}>{children}</p>;
-}
-
-export function WidgetAreaSeparator({
-	className,
-}: React.ComponentProps<"div">) {
-	return <Separator className={className} />;
 }
 
 export function WidgetAreaGrid({

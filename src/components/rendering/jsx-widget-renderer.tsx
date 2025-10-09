@@ -3,6 +3,7 @@
 import { Component, memo, type ReactNode, useCallback, useMemo } from "react";
 import JsxParser from "react-jsx-parser";
 import Widgets from "@/components/widget-ui";
+import { cn } from "@/lib/utils";
 
 // Error boundary component for catching widget rendering errors
 class WidgetErrorBoundary extends Component<
@@ -100,17 +101,20 @@ class WidgetErrorBoundary extends Component<
  * @param jsxString - The jsx string to render.
  * @param displayData - Optional display data to pass to the widget.
  * @param onWidgetInteraction - The function to call when the widget is interacted with.
+ * @param state - The state of the widget ("disabled", "readOnly", or "streaming").
  */
 export const JSXWidgetRenderer = memo(function WidgetRenderer({
 	jsxString,
 	displayData,
 	onWidgetInteraction,
 	onError,
+	state,
 }: {
 	jsxString: string;
 	displayData?: Record<string, unknown>;
 	onWidgetInteraction: (widgetId: string, payload: string) => void;
 	onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
+	state?: "disabled" | "read-only" | "streaming";
 }) {
 	// Memoize the widget interaction callback to prevent recreating it on every render
 	const widgetInteractionCallback = useCallback(
@@ -168,8 +172,6 @@ export const JSXWidgetRenderer = memo(function WidgetRenderer({
 		[displayData, widgetInteractionCallback],
 	);
 
-	console.log("jsxString", jsxString);
-
 	return (
 		<WidgetErrorBoundary
 			onError={onError}
@@ -179,6 +181,13 @@ export const JSXWidgetRenderer = memo(function WidgetRenderer({
 				blacklistedAttrs={[]}
 				bindings={bindings}
 				jsx={jsxString}
+				className={cn(
+					state === "disabled" &&
+						"opacity-50 cursor-not-allowed pointer-events-none",
+					state === "read-only" && "pointer-events-none",
+					state === "streaming" &&
+						"opacity-65 cursor-not-allowed pointer-events-none animate-pulse",
+				)}
 				// @ts-expect-error - We need to use the Widgets object to pass the components to the JsxParser
 				components={{ ...Widgets }}
 			/>

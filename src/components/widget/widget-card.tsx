@@ -35,6 +35,7 @@ export default function WidgetCard({ widgetSource, onClick }: WidgetCardProps) {
 								jsxString={jsxPreview}
 								displayData={displayData}
 								onWidgetInteraction={handleWidgetInteraction}
+								state="read-only"
 							/>
 						</div>
 					) : (

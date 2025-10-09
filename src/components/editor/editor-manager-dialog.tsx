@@ -18,7 +18,6 @@ import {
 	WidgetAreaDescription,
 	WidgetAreaGrid,
 	WidgetAreaHeader,
-	WidgetAreaSeparator,
 	WidgetAreaTitle,
 } from "@/components/widget/widget-area";
 import WidgetCard from "@/components/widget/widget-card";
@@ -137,7 +136,7 @@ export function EditorManagerDialog({
 				<input
 					ref={fileInputRef}
 					type="file"
-					accept=".json"
+					accept=".widget"
 					onChange={handleFileChange}
 					className="hidden"
 				/>
@@ -166,8 +165,12 @@ export function EditorManagerDialog({
 						className="flex-1 overflow-y-auto mt-4"
 					>
 						<WidgetArea>
-							<WidgetAreaHeader></WidgetAreaHeader>
-							<WidgetAreaSeparator />
+							<WidgetAreaHeader>
+								<WidgetAreaTitle>Widget Templates</WidgetAreaTitle>
+								<WidgetAreaDescription>
+									Choose a template to create a new widget instance.
+								</WidgetAreaDescription>
+							</WidgetAreaHeader>
 							<WidgetAreaGrid>
 								{defaultWidgetSources.map((widget) => (
 									<WidgetCard
@@ -186,13 +189,12 @@ export function EditorManagerDialog({
 					>
 						{userWidgets.length > 0 ? (
 							<WidgetArea>
-								<WidgetAreaHeader className="flex items-center gap-2">
+								<WidgetAreaHeader>
 									<WidgetAreaTitle>Your Saved Widgets</WidgetAreaTitle>
 									<WidgetAreaDescription>
 										Choose from your saved widgets
 									</WidgetAreaDescription>
 								</WidgetAreaHeader>
-								<WidgetAreaSeparator />
 								<WidgetAreaGrid>
 									{userWidgets.map((widget) => (
 										<WidgetCard

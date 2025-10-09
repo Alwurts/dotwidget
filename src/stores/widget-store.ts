@@ -20,6 +20,7 @@ interface WidgetState {
 		newDefaultState?: unknown;
 		newInstructions?: string;
 	}) => void;
+	updateWidgetName: (id: string, newName: string) => void;
 	deleteWidget: (id: string) => void;
 	setActiveWidgetId: (id: string | null) => void;
 	setWidgetManagerOpen: (open: boolean) => void;
@@ -74,6 +75,26 @@ export const useWidgetStore = create<WidgetState>()(
 									newInstructions !== undefined
 										? newInstructions
 										: widgetToUpdate.instructions,
+							},
+						},
+					};
+				});
+			},
+
+			updateWidgetName: (id: string, newName: string) => {
+				set((state) => {
+					const widgetToUpdate = state.widgets[id];
+					if (!widgetToUpdate) {
+						return state; // Cannot edit defaults
+					}
+
+					return {
+						...state,
+						widgets: {
+							...state.widgets,
+							[id]: {
+								...widgetToUpdate,
+								name: newName,
 							},
 						},
 					};

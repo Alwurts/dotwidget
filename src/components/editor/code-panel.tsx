@@ -5,11 +5,8 @@ import { json } from "@codemirror/lang-json";
 import CodeMirror from "@uiw/react-codemirror";
 import { basicSetup } from "codemirror";
 import { Code, Download, FolderOpen } from "lucide-react";
-import {
-	AppHeader,
-	AppHeaderIcon,
-	AppHeaderTitle,
-} from "@/components/layout/app-header";
+import { AppHeader, AppHeaderIcon } from "@/components/layout/app-header";
+import { EditableTitle } from "@/components/layout/editable-title";
 import { Button } from "@/components/ui/button";
 import {
 	ResizableHandle,
@@ -25,7 +22,8 @@ interface CodePanelProps {
 }
 
 export function CodePanel({ widgetSource }: CodePanelProps) {
-	const { updateWidgetSource, setWidgetManagerOpen } = useWidgetStore();
+	const { updateWidgetSource, updateWidgetName, setWidgetManagerOpen } =
+		useWidgetStore();
 
 	const jsxContent = widgetSource.view;
 	const jsonData = widgetSource.defaultState
@@ -52,7 +50,7 @@ export function CodePanel({ widgetSource }: CodePanelProps) {
 			const dataStr = JSON.stringify(widgetFile, null, 2);
 			const dataUri = `data:application/json;charset=utf-8,${encodeURIComponent(dataStr)}`;
 
-			const exportFileDefaultName = `${widgetSource.name.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.widget.json`;
+			const exportFileDefaultName = `${widgetSource.name.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.widget`;
 
 			const linkElement = document.createElement("a");
 			linkElement.setAttribute("href", dataUri);
@@ -70,7 +68,10 @@ export function CodePanel({ widgetSource }: CodePanelProps) {
 				<AppHeaderIcon>
 					<Code />
 				</AppHeaderIcon>
-				<AppHeaderTitle>Editor</AppHeaderTitle>
+				<EditableTitle
+					title={widgetSource.name}
+					onSave={(newName) => updateWidgetName(widgetSource.id, newName)}
+				/>
 				<div className="flex-1" />
 				<Button
 					variant="outline"
