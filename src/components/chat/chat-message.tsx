@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/chat-message";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AIToolUIPart, AIUIMessage } from "@/types/ai";
-import { JSXWidgetRenderer } from "../jsx-widget-renderer";
+import { JSXWidgetRenderer } from "../rendering/jsx-widget-renderer";
 import { ReasoningPart } from "../ui/reasoning-part";
 import {
 	ToolInvocation,

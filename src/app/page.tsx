@@ -1,35 +1,16 @@
-"use client";
+import { EditorManagerPage, EditorPage } from "@/components/editor/editor-page";
 
-import { useRouter } from "next/navigation";
-import WidgetGrid from "@/components/widget-grid";
-import { getAllWidgetFiles } from "@/lib/load-widget-files";
-import type { WidgetFile } from "@/types/widget-engine";
+interface HomePageProps {
+	searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
 
-export default function Home() {
-	const router = useRouter();
-	const allWidgets = getAllWidgetFiles();
+export default async function Home({ searchParams }: HomePageProps) {
+	const params = await searchParams;
+	const widgetId = typeof params.widget === "string" ? params.widget : null;
 
-	const handleWidgetSelect = (widget: WidgetFile) => {
-		router.push(`/widget/${encodeURIComponent(widget.name)}`);
-	};
+	if (widgetId) {
+		return <EditorPage widgetId={widgetId} />;
+	}
 
-	return (
-		<div className="container mx-auto px-4 py-8">
-			<div className="mb-8 text-center">
-				<h1 className="text-4xl font-bold tracking-tight mb-4">
-					ChatKit Widget Explorer
-				</h1>
-				<p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-					Explore and understand the structure of ChatKit widgets. Each widget
-					is a self-contained JSON file with templates, schemas, and encoded
-					source code.
-				</p>
-			</div>
-			<WidgetGrid
-				widgets={allWidgets as WidgetFile[]}
-				selectedWidget={null}
-				onWidgetSelect={handleWidgetSelect}
-			/>
-		</div>
-	);
+	return <EditorManagerPage />;
 }

@@ -11,7 +11,7 @@ interface State {
 	error?: Error;
 }
 
-export class WidgetErrorBoundary extends Component<Props, State> {
+export class RendererErrorBoundary extends Component<Props, State> {
 	public state: State = { hasError: false };
 
 	public static getDerivedStateFromError(error: Error): State {

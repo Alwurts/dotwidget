@@ -1,13 +1,14 @@
 // src/stores/widget-store.ts
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { unpackWidgetFile } from "@/lib/widget-engine";
-import type { WidgetFile, WidgetSource } from "@/types/widget-engine";
+import { createId } from "@/lib/utils";
+import type { WidgetSource } from "@/types/widget-engine";
 
 interface WidgetState {
 	widgets: Record<string, WidgetSource>; // A map of id -> EditableWidget
 	activeWidgetId: string | null;
-	createAndActivateWidgetFromDefault: (baseWidgetFile: WidgetFile) => string;
+	isWidgetManagerOpen: boolean;
+	createWidgetFromDefault: (baseWidgetFile: WidgetSource) => string;
 	updateWidgetSource: ({
 		id,
 		newView,
@@ -21,6 +22,7 @@ interface WidgetState {
 	}) => void;
 	deleteWidget: (id: string) => void;
 	setActiveWidgetId: (id: string | null) => void;
+	setWidgetManagerOpen: (open: boolean) => void;
 }
 
 export const useWidgetStore = create<WidgetState>()(
@@ -28,10 +30,11 @@ export const useWidgetStore = create<WidgetState>()(
 		(set, _get) => ({
 			widgets: {},
 			activeWidgetId: null,
+			isWidgetManagerOpen: false,
 
-			createAndActivateWidgetFromDefault: (baseWidgetFile: WidgetFile) => {
-				const source = unpackWidgetFile(baseWidgetFile);
-				const newId = `user_${crypto.randomUUID()}`;
+			createWidgetFromDefault: (baseWidgetFile) => {
+				const source = baseWidgetFile;
+				const newId = createId();
 				const newWidget: WidgetSource = {
 					...source,
 					id: newId, // Use the new unique ID
@@ -40,7 +43,6 @@ export const useWidgetStore = create<WidgetState>()(
 
 				set((state) => ({
 					widgets: { ...state.widgets, [newId]: newWidget },
-					activeWidgetId: newId, // Set as active
 				}));
 
 				return newId;
@@ -98,9 +100,15 @@ export const useWidgetStore = create<WidgetState>()(
 			},
 
 			setActiveWidgetId: (id: string | null) => set({ activeWidgetId: id }),
+			setWidgetManagerOpen: (open: boolean) =>
+				set({ isWidgetManagerOpen: open }),
 		}),
 		{
 			name: "widget-editor-storage", // name for local storage
+			partialize: (state) => ({
+				widgets: state.widgets,
+				// Don't persist activeWidgetId or isWidgetManagerOpen
+			}),
 		},
 	),
 );

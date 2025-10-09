@@ -1,8 +1,8 @@
 import { useMemo } from "react";
+import { JSXWidgetRenderer } from "@/components/rendering/jsx-widget-renderer";
+import { NodeWidgetRenderer } from "@/components/rendering/node-widget-renderer";
 import * as WidgetEngine from "@/lib/widget-engine";
 import type { WidgetSource } from "@/types/widget-engine";
-import { JSXWidgetRenderer } from "../jsx-widget-renderer";
-import { WidgetRenderer } from "../widget-renderer";
 
 export function WidgetSourcePreview({
 	widgetSource,
@@ -55,7 +55,7 @@ function TemplateDeriveAndRender({
 	}, [jsxContent, jsonData]);
 
 	if (renderedUINode) {
-		return <WidgetRenderer uiNode={renderedUINode} />;
+		return <NodeWidgetRenderer uiNode={renderedUINode} />;
 	}
 
 	return (

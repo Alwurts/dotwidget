@@ -3,8 +3,8 @@
 
 import React, { memo, type ReactNode } from "react";
 import type { WidgetUINode } from "@/types/widget-engine";
-import { WidgetErrorBoundary } from "./widget-error-boundary";
-import { WidgetComponents } from "./widget-ui";
+import { WidgetComponents } from "../widget-ui";
+import { RendererErrorBoundary } from "./renderer-error-boundary";
 
 interface WidgetRendererProps {
 	uiNode: WidgetUINode;
@@ -60,7 +60,7 @@ function renderNode(
 	);
 }
 
-export const WidgetRenderer = memo(function WidgetRenderer({
+export const NodeWidgetRenderer = memo(function NodeWidgetRenderer({
 	uiNode,
 	onInteraction,
 }: WidgetRendererProps) {
@@ -74,8 +74,8 @@ export const WidgetRenderer = memo(function WidgetRenderer({
 	);
 
 	return (
-		<WidgetErrorBoundary fallback={fallbackUI}>
+		<RendererErrorBoundary fallback={fallbackUI}>
 			{renderNode(uiNode, 0, onInteraction)}
-		</WidgetErrorBoundary>
+		</RendererErrorBoundary>
 	);
 });

@@ -4,17 +4,19 @@ import { javascript } from "@codemirror/lang-javascript";
 import { json } from "@codemirror/lang-json";
 import CodeMirror from "@uiw/react-codemirror";
 import { basicSetup } from "codemirror";
-import { Code } from "lucide-react";
+import { Code, Download, FolderOpen } from "lucide-react";
 import {
 	AppHeader,
 	AppHeaderIcon,
 	AppHeaderTitle,
 } from "@/components/layout/app-header";
+import { Button } from "@/components/ui/button";
 import {
 	ResizableHandle,
 	ResizablePanel,
 	ResizablePanelGroup,
 } from "@/components/ui/resizable";
+import { packageWidgetFile } from "@/lib/widget-engine/packaging";
 import { useWidgetStore } from "@/stores/widget-store";
 import type { WidgetSource } from "@/types/widget-engine";
 
@@ -23,9 +25,7 @@ interface CodePanelProps {
 }
 
 export function CodePanel({ widgetSource }: CodePanelProps) {
-	const updateWidgetSource = useWidgetStore(
-		(state) => state.updateWidgetSource,
-	);
+	const { updateWidgetSource, setWidgetManagerOpen } = useWidgetStore();
 
 	const jsxContent = widgetSource.view;
 	const jsonData = widgetSource.defaultState
@@ -46,6 +46,24 @@ export function CodePanel({ widgetSource }: CodePanelProps) {
 		}
 	};
 
+	const handleExport = () => {
+		try {
+			const widgetFile = packageWidgetFile(widgetSource);
+			const dataStr = JSON.stringify(widgetFile, null, 2);
+			const dataUri = `data:application/json;charset=utf-8,${encodeURIComponent(dataStr)}`;
+
+			const exportFileDefaultName = `${widgetSource.name.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.widget.json`;
+
+			const linkElement = document.createElement("a");
+			linkElement.setAttribute("href", dataUri);
+			linkElement.setAttribute("download", exportFileDefaultName);
+			linkElement.click();
+		} catch (error) {
+			console.error("Failed to export widget:", error);
+			alert("Failed to export widget. Please try again.");
+		}
+	};
+
 	return (
 		<div className="flex flex-col h-full">
 			<AppHeader>
@@ -53,6 +71,19 @@ export function CodePanel({ widgetSource }: CodePanelProps) {
 					<Code />
 				</AppHeaderIcon>
 				<AppHeaderTitle>Editor</AppHeaderTitle>
+				<div className="flex-1" />
+				<Button
+					variant="outline"
+					size="sm"
+					onClick={() => setWidgetManagerOpen(true)}
+				>
+					<FolderOpen className="w-4 h-4 mr-2" />
+					Widgets
+				</Button>
+				<Button variant="outline" size="sm" onClick={handleExport}>
+					<Download className="w-4 h-4 mr-2" />
+					Export
+				</Button>
 			</AppHeader>
 			<ResizablePanelGroup direction="vertical" className="flex-1">
 				<ResizablePanel defaultSize={60} minSize={20}>

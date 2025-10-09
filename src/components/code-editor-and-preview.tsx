@@ -4,7 +4,8 @@ import { Check, Copy, Eye, EyeOff, Monitor, Smartphone } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { ContentType } from "@/types/widget-engine";
 import CodeEditor from "./code-editor";
-import { JSXWidgetRenderer } from "./jsx-widget-renderer";
+import { JSXWidgetRenderer } from "./rendering/jsx-widget-renderer";
+import { NodeWidgetRenderer } from "./rendering/node-widget-renderer";
 import { Button } from "./ui/button";
 import {
 	Select,
@@ -13,7 +14,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "./ui/select";
-import { WidgetRenderer } from "./widget-renderer";
 
 interface CodeEditorAndPreviewProps {
 	title: string;
@@ -212,7 +212,7 @@ export default function CodeEditorAndPreview({
 											typeof jsonData === "object" &&
 											"type" in jsonData;
 										return isRenderable ? (
-											<WidgetRenderer
+											<NodeWidgetRenderer
 												uiNode={jsonData}
 												onInteraction={onWidgetInteraction || (() => {})}
 											/>

@@ -1,30 +1,19 @@
 "use client";
 
-import type { WidgetUINode } from "@/types/widget-engine";
-import { Badge } from "./ui/badge";
-import { Card, CardContent } from "./ui/card";
-import { WidgetRenderer } from "./widget-renderer";
+import { JSXWidgetRenderer } from "@/components/rendering/jsx-widget-renderer";
+import { Card, CardContent } from "@/components/ui/card";
+import type { WidgetSource } from "@/types/widget-engine";
 
 interface WidgetCardProps {
-	name: string;
-	version: string;
-	outputJsonPreview?: unknown;
+	widgetSource: WidgetSource;
 	onClick: () => void;
-	isSelected?: boolean;
 }
 
-export default function WidgetCard({
-	name,
-	version,
-	outputJsonPreview,
-	onClick,
-	isSelected = false,
-}: WidgetCardProps) {
-	// Check if we can render a preview
-	const isRenderable =
-		outputJsonPreview &&
-		typeof outputJsonPreview === "object" &&
-		"type" in outputJsonPreview;
+export default function WidgetCard({ widgetSource, onClick }: WidgetCardProps) {
+	const jsxPreview = widgetSource.view;
+	const hasJsxPreview = jsxPreview && jsxPreview.trim().length > 0;
+
+	const displayData = widgetSource.defaultState;
 
 	// Handler for widget interactions (prevent card click propagation)
 	const handleWidgetInteraction = (widgetId: string, payload: string) => {
@@ -34,19 +23,18 @@ export default function WidgetCard({
 
 	return (
 		<Card
-			className={`cursor-pointer transition-all duration-200 hover:shadow-lg hover:scale-105 active:scale-95 ${
-				isSelected ? "ring-2 ring-blue-500 shadow-lg" : ""
-			}`}
+			className={`cursor-pointer transition-all duration-200 hover:shadow-lg hover:scale-105 active:scale-95 w-full min-w-[180px mx-auto`}
 			onClick={onClick}
 		>
 			<CardContent className="p-4">
 				{/* Widget Preview */}
-				<div className="min-h-[100px] flex items-center justify-center mb-3">
-					{isRenderable ? (
-						<div className="w-full">
-							<WidgetRenderer
-								uiNode={outputJsonPreview as WidgetUINode}
-								onInteraction={handleWidgetInteraction}
+				<div className="min-h-[180px] flex items-center justify-center mb-3 overflow-hidden">
+					{hasJsxPreview ? (
+						<div className="w-full h-full flex items-center justify-center">
+							<JSXWidgetRenderer
+								jsxString={jsxPreview}
+								displayData={displayData}
+								onWidgetInteraction={handleWidgetInteraction}
 							/>
 						</div>
 					) : (
@@ -72,18 +60,10 @@ export default function WidgetCard({
 
 				{/* Widget Name and Version */}
 				<div className="text-center space-y-2">
-					<h3 className="font-semibold text-sm truncate">{name}</h3>
-					<Badge variant="secondary" className="text-xs">
-						v{version}
-					</Badge>
+					<h3 className="font-semibold text-sm truncate">
+						{widgetSource.name}
+					</h3>
 				</div>
-
-				{/* Selected Indicator */}
-				{isSelected && (
-					<Badge variant="default" className="absolute top-2 right-2">
-						Selected
-					</Badge>
-				)}
 			</CardContent>
 		</Card>
 	);
