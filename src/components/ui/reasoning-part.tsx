@@ -31,6 +31,8 @@ export function ReasoningPart({
 	const title = parsedContent?.title;
 	const content = parsedContent?.content || part.text;
 
+	const hasContent = content.trim() !== "";
+
 	// Always show expanded if it's the last part or currently streaming
 	if (isLastPart && part.state === "streaming") {
 		return (
@@ -54,18 +56,24 @@ export function ReasoningPart({
 		);
 	}
 
-	// Show collapsed version for non-last parts
 	return (
 		<Collapsible open={isOpen} onOpenChange={setIsOpen}>
 			<div className="my-3 ml-2">
-				<CollapsibleTrigger className="flex items-center gap-2 text-sm hover:text-foreground transition-colors cursor-pointer">
+				<CollapsibleTrigger
+					className={cn(
+						"flex items-center gap-2 text-sm hover:text-foreground transition-colors cursor-pointer",
+						hasContent && "pointer-events-none",
+					)}
+				>
 					<Brain className="size-4" />
 					<span className="flex-1 break-all">
 						{title ?? "Finished thinking"}
 					</span>
-					<span className="text-xs opacity-70 ml-2 flex-shrink-0">
-						{isOpen ? "collapse" : "expand"}
-					</span>
+					{hasContent && (
+						<span className="text-xs opacity-70 ml-2 flex-shrink-0">
+							{isOpen ? "collapse" : "expand"}
+						</span>
+					)}
 				</CollapsibleTrigger>
 
 				{content.trim() !== "" && (

@@ -15,7 +15,14 @@ export function packageWidgetFile(source: WidgetSource): WidgetFile {
 		? deriveSchemaFromJson(source.defaultState)
 		: {};
 
-	const outputJsonPreview = renderTemplate(template, source.defaultState || {});
+	let outputJsonPreview: object;
+
+	try {
+		outputJsonPreview = renderTemplate(template, source.defaultState || {});
+	} catch (error) {
+		console.error("Failed to render template:", error);
+		outputJsonPreview = {};
+	}
 
 	const encodedWidget = btoa(JSON.stringify(source)); // Standard Base64
 

@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Chat } from "@/components/chat/chat";
+//import { Chat } from "@/components/chat/chat";
 import { getAllWidgetFiles } from "@/lib/load-widget-files";
-import type { AIUIMessage } from "@/types/ai";
+//import type { AIUIMessage } from "@/types/ai";
 import type { BaseWidget } from "@/types/widget-engine";
 
 export default function ChatPage() {
 	const [selectedWidget, setSelectedWidget] = useState<BaseWidget | null>(null);
 	const allWidgets = getAllWidgetFiles();
-	const initialMessages: AIUIMessage[] = [];
+	//const initialMessages: AIUIMessage[] = [];
 
 	return (
 		<div className="flex h-screen">
@@ -44,11 +44,11 @@ export default function ChatPage() {
 
 			{/* Right Panel - Chat */}
 			<div className="flex-1">
-				<Chat
+				{/* <Chat
 					chatId="widget-chat"
 					initialMessages={initialMessages}
 					selectedWidget={selectedWidget}
-				/>
+				/> */}
 			</div>
 		</div>
 	);

@@ -12,10 +12,12 @@ interface WidgetState {
 		id,
 		newView,
 		newDefaultState,
+		newInstructions,
 	}: {
 		id: string;
 		newView?: string;
 		newDefaultState?: unknown;
+		newInstructions?: string;
 	}) => void;
 	deleteWidget: (id: string) => void;
 	setActiveWidgetId: (id: string | null) => void;
@@ -44,7 +46,12 @@ export const useWidgetStore = create<WidgetState>()(
 				return newId;
 			},
 
-			updateWidgetSource: ({ id, newView, newDefaultState }) => {
+			updateWidgetSource: ({
+				id,
+				newView,
+				newDefaultState,
+				newInstructions,
+			}) => {
 				set((state) => {
 					const widgetToUpdate = state.widgets[id];
 					if (!widgetToUpdate) {
@@ -61,6 +68,10 @@ export const useWidgetStore = create<WidgetState>()(
 								defaultState:
 									(newDefaultState as Record<string, unknown>) ||
 									widgetToUpdate.defaultState,
+								instructions:
+									newInstructions !== undefined
+										? newInstructions
+										: widgetToUpdate.instructions,
 							},
 						},
 					};

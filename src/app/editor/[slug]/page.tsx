@@ -4,14 +4,17 @@ import { json } from "@codemirror/lang-json";
 import CodeMirror from "@uiw/react-codemirror";
 import { basicSetup } from "codemirror";
 import { useParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
+import { Chat } from "@/components/chat/chat";
 import { WidgetSourcePreview } from "@/components/widget/widget-source-preview";
+import { packageWidgetFile } from "@/lib/widget-engine/packaging";
 import { useWidgetStore } from "@/stores/widget-store";
+import type { AIUIMessage } from "@/types/ai";
 import type { WidgetSource } from "@/types/widget-engine";
 
 function PreviewColumn({ widgetSource }: { widgetSource: WidgetSource }) {
 	return (
-		<div className="w-1/2 bg-muted flex flex-col">
+		<div className="w-1/3 bg-muted flex flex-col">
 			<div className="p-4 border">
 				<h2 className="text-lg font-semibold">Live Preview</h2>
 				<p className="text-sm text-muted-foreground">
@@ -20,15 +23,34 @@ function PreviewColumn({ widgetSource }: { widgetSource: WidgetSource }) {
 			</div>
 
 			<div className="flex flex-col h-full p-4">
-				<WidgetSourcePreview widgetSource={widgetSource} renderType="jsx" />˝
+				<WidgetSourcePreview widgetSource={widgetSource} renderType="jsx" />
 			</div>
 			<div className="flex flex-col h-full p-4">
 				<WidgetSourcePreview
 					widgetSource={widgetSource}
 					renderType="template"
 				/>
-				˝
 			</div>
+		</div>
+	);
+}
+
+function ChatColumn({ widgetSource }: { widgetSource: WidgetSource }) {
+	const packagedWidget = useMemo(
+		() => packageWidgetFile(widgetSource),
+		[widgetSource],
+	);
+	const initialMessages: AIUIMessage[] = [];
+	const chatId = `editor-chat-${widgetSource.id}`;
+
+	return (
+		<div className="w-1/3 border-l">
+			<Chat
+				chatId={chatId}
+				widgetSource={widgetSource}
+				initialMessages={initialMessages}
+				selectedWidget={packagedWidget}
+			/>
 		</div>
 	);
 }
@@ -43,7 +65,7 @@ function CodeColumn({ widgetSource }: { widgetSource: WidgetSource }) {
 		(state) => state.updateWidgetSource,
 	);
 	return (
-		<div className="w-1/2 flex flex-col">
+		<div className="w-1/3 flex flex-col">
 			{/* JSX Editor - 50% height */}
 			<div className="flex flex-col h-1/2 border-b">
 				<div className="px-4 py-2 bg-muted border-b">
@@ -91,6 +113,7 @@ function EditorLayout({ widgetSource }: { widgetSource: WidgetSource }) {
 		<div className="flex h-screen">
 			<CodeColumn widgetSource={widgetSource} />
 			<PreviewColumn widgetSource={widgetSource} />
+			<ChatColumn widgetSource={widgetSource} />
 		</div>
 	);
 }

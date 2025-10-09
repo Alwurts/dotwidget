@@ -10,6 +10,7 @@ export interface WidgetSource {
 	view: string; // The raw JSX string for the widget's UI
 	defaultState?: Record<string, unknown>; // The default data to render the widget with
 	states?: Record<string, unknown>[]; // The states to render the widget with
+	instructions?: string; // Extra instructions for the AI when chatting about this widget
 }
 
 /**

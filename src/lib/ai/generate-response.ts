@@ -13,18 +13,20 @@ import { getAgentTools } from "./tools";
 
 export function generateResponse({
 	messages,
+	instructions,
 	widgetSource,
 	widgetSchema,
 }: {
 	messages: AIUIMessage[];
+	instructions: string;
 	widgetSource: WidgetSource;
 	widgetSchema: WidgetSchema;
 }) {
 	const stream = createUIMessageStream<AIUIMessage>({
 		execute: ({ writer }) => {
 			const result = streamText({
-				model: openai("gpt-5-nano"),
-				system: getAgentSystemPrompt(),
+				model: openai("gpt-5-mini"),
+				system: getAgentSystemPrompt({ widgetSource, instructions }),
 				messages: convertToModelMessages(messages),
 				tools: getAgentTools(writer, { widgetSource, widgetSchema }),
 				stopWhen: stepCountIs(5),

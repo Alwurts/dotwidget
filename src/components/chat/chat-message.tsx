@@ -6,7 +6,7 @@ import {
 	ChatMessage as ChatMessageUI,
 } from "@/components/ui/chat-message";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { AIUIMessage } from "@/types/ai";
+import type { AIToolUIPart, AIUIMessage } from "@/types/ai";
 import { JSXWidgetRenderer } from "../jsx-widget-renderer";
 import { ReasoningPart } from "../ui/reasoning-part";
 import {
@@ -16,6 +16,37 @@ import {
 	ToolInvocationName,
 	ToolInvocationRawData,
 } from "../ui/tool-invocation";
+
+function ToolInvocationDisplay({ part }: { part: AIToolUIPart }) {
+	const hasInput = "input" in part && part.input != null;
+	const hasOutput = "output" in part && part.output != null;
+
+	const isError = part.state === "output-error";
+
+	const toolName = "toolName" in part ? part.toolName : part.type.slice(5);
+
+	return (
+		<ToolInvocation key={part.toolCallId} className="w-full">
+			<ToolInvocationHeader>
+				<ToolInvocationName
+					name={`Used ${toolName}`}
+					type={part.state}
+					isError={isError}
+				/>
+			</ToolInvocationHeader>
+			{(hasInput || hasOutput) && (
+				<ToolInvocationContentCollapsible>
+					{hasInput && (
+						<ToolInvocationRawData data={part.input} title="Arguments" />
+					)}
+					{hasOutput && (
+						<ToolInvocationRawData data={part.output} title="Result" />
+					)}
+				</ToolInvocationContentCollapsible>
+			)}
+		</ToolInvocation>
+	);
+}
 
 export function ChatMessage({
 	message,
@@ -63,12 +94,17 @@ export function ChatMessage({
 								);
 							}
 							return (
-								<JSXWidgetRenderer
+								<div
 									key={`tool-response-${message.id}-${index}`}
-									jsxString={part.output.jsx}
-									displayData={part.input as Record<string, unknown>}
-									onWidgetInteraction={() => {}}
-								/>
+									className="space-y-4 w-full"
+								>
+									<ToolInvocationDisplay part={part} />
+									<JSXWidgetRenderer
+										jsxString={part.output.jsx}
+										displayData={part.input as Record<string, unknown>}
+										onWidgetInteraction={() => {}}
+									/>
+								</div>
 							);
 						}
 					}
@@ -77,40 +113,11 @@ export function ChatMessage({
 						(part.type.startsWith("tool-") || part.type === "dynamic-tool") &&
 						"toolCallId" in part
 					) {
-						const hasInput = "input" in part && part.input != null;
-						const hasOutput = "output" in part && part.output != null;
-
-						const isError = part.state === "output-error";
-
-						const toolName =
-							"toolName" in part ? part.toolName : part.type.slice(5);
-
 						return (
-							<ToolInvocation key={part.toolCallId} className="w-full">
-								<ToolInvocationHeader>
-									<ToolInvocationName
-										name={`Used ${toolName}`}
-										type={part.state}
-										isError={isError}
-									/>
-								</ToolInvocationHeader>
-								{(hasInput || hasOutput) && (
-									<ToolInvocationContentCollapsible>
-										{hasInput && (
-											<ToolInvocationRawData
-												data={part.input}
-												title="Arguments"
-											/>
-										)}
-										{hasOutput && (
-											<ToolInvocationRawData
-												data={part.output}
-												title="Result"
-											/>
-										)}
-									</ToolInvocationContentCollapsible>
-								)}
-							</ToolInvocation>
+							<ToolInvocationDisplay
+								key={part.toolCallId}
+								part={part as AIToolUIPart}
+							/>
 						);
 					}
 					return null;

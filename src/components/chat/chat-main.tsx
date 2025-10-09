@@ -23,7 +23,7 @@ export function ChatMain({
 }: {
 	initialMessages: AIUIMessage[];
 	chatId: string;
-	selectedWidget: BaseWidget | null;
+	selectedWidget: BaseWidget;
 }) {
 	const { messages, sendMessage, status, stop } = useChat<AIUIMessage>({
 		id: chatId,

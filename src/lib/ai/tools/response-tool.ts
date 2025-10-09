@@ -6,7 +6,6 @@ const responseToolOutputSchema = z
 	.object({
 		success: z.literal(true),
 		jsx: z.string(),
-		input: z.unknown(),
 	})
 	.or(
 		z.object({
@@ -36,14 +35,13 @@ export const createResponseTool = (
 			"Use this tool to respond to the user when you have finished the task that they asked for. Call this tool to signal completion and provide your final response.",
 		inputSchema: jsonSchema(widgetSchema),
 		outputSchema: responseToolOutputSchema,
-		execute: async (input): Promise<ResponseToolOutput> => {
+		execute: async (): Promise<ResponseToolOutput> => {
 			try {
 				const jsx = widgetSource.view;
 
 				return {
 					success: true,
 					jsx,
-					input,
 				};
 			} catch (error) {
 				const errorMessage =

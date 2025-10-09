@@ -1,9 +1,13 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { deriveTemplateFromJsx, renderTemplate, unpackWidgetFile } from "@/lib/widget-engine";
+import {
+	deriveTemplateFromJsx,
+	renderTemplate,
+	unpackWidgetFile,
+} from "@/lib/widget-engine";
 //import { renderTemplate } from "@/lib/widget-engine/rendering";
 import type { WidgetSource } from "@/types/widget-engine";
-import { loadWidgetFilesFromDisk, normalizeWhitespace } from "./test-utils";
 import { deriveSchemaFromJson } from "../schema-derivation";
+import { loadWidgetFilesFromDisk, normalizeWhitespace } from "./test-utils";
 
 const allWidgets = loadWidgetFilesFromDisk();
 
