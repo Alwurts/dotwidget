@@ -2,16 +2,16 @@ import { MessagesSquare } from "lucide-react";
 import {
 	AppHeader,
 	AppHeaderIcon,
-	AppHeaderSeparator,
+	AppHeaderTitle,
 } from "@/components/layout/app-header";
 
 export function ChatHeader() {
 	return (
 		<AppHeader>
-			<AppHeaderIcon className="hidden md:flex">
+			<AppHeaderIcon>
 				<MessagesSquare />
 			</AppHeaderIcon>
-			<AppHeaderSeparator className="hidden md:block" />
+			<AppHeaderTitle>Chat</AppHeaderTitle>
 		</AppHeader>
 	);
 }

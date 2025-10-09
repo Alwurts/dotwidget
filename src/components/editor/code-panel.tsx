@@ -1,84 +1,104 @@
-// src/components/editor/code-panel.tsx
 "use client";
 
-import { useState } from "react";
-import CodeEditor from "@/components/code-editor";
+import { javascript } from "@codemirror/lang-javascript";
+import { json } from "@codemirror/lang-json";
+import CodeMirror from "@uiw/react-codemirror";
+import { basicSetup } from "codemirror";
+import { Code } from "lucide-react";
+import {
+	AppHeader,
+	AppHeaderIcon,
+	AppHeaderTitle,
+} from "@/components/layout/app-header";
+import {
+	ResizableHandle,
+	ResizablePanel,
+	ResizablePanelGroup,
+} from "@/components/ui/resizable";
 import { useWidgetStore } from "@/stores/widget-store";
 import type { WidgetSource } from "@/types/widget-engine";
 
 interface CodePanelProps {
-	widget: WidgetSource;
+	widgetSource: WidgetSource;
 }
 
-export function CodePanel({ widget }: CodePanelProps) {
-	const { updateWidgetSource } = useWidgetStore();
-
-	const [jsxContent, setJsxContent] = useState(widget.view);
-	const [jsonData, setJsonData] = useState(
-		JSON.stringify(widget.defaultState || {}, null, 2),
+export function CodePanel({ widgetSource }: CodePanelProps) {
+	const updateWidgetSource = useWidgetStore(
+		(state) => state.updateWidgetSource,
 	);
 
-	// Auto-save changes
-	const handleJsxChange = (newJsx: string) => {
-		setJsxContent(newJsx);
-		try {
-			const newDefaultState = JSON.parse(jsonData);
-			updateWidgetSource({
-				id: widget.id,
-				newView: newJsx,
-				newDefaultState: newDefaultState,
-			});
-		} catch (_error) {
-			// Invalid JSON, don't save yet
-		}
-	};
+	const jsxContent = widgetSource.view;
+	const jsonData = widgetSource.defaultState
+		? JSON.stringify(widgetSource.defaultState, null, 2)
+		: "{}";
 
-	const handleJsonChange = (newJson: string) => {
-		setJsonData(newJson);
+	const handleJsonChange = (value: string) => {
 		try {
-			const newDefaultState = JSON.parse(newJson);
+			// We only update the store if the JSON is valid to prevent crashes.
+			const parsed = JSON.parse(value);
 			updateWidgetSource({
-				id: widget.id,
-				newView: jsxContent,
-				newDefaultState: newDefaultState,
+				id: widgetSource.id,
+				newDefaultState: parsed,
 			});
-		} catch (_error) {
-			// Invalid JSON, don't save yet
+		} catch (error) {
+			// Don't update store if JSON is invalid
+			console.warn("Invalid JSON, not updating store:", error);
 		}
 	};
 
 	return (
-		<div className="h-full flex flex-col">
-			<div className="p-4 border-b">
-				<h2 className="text-lg font-semibold">{widget.name}</h2>
-				<p className="text-sm text-muted-foreground">
-					Edit your widget's JSX and default data
-				</p>
-			</div>
-
-			<div className="flex-1 p-4 space-y-4">
-				<div className="flex-2 space-y-2">
-					<h3 className="text-sm font-medium">Widget JSX (view)</h3>
-					<CodeEditor
-						content={jsxContent}
-						language="jsx"
-						editable
-						height="100%"
-						onChange={handleJsxChange}
-					/>
-				</div>
-
-				<div className="flex-1 space-y-2">
-					<h3 className="text-sm font-medium">Default State (defaultState)</h3>
-					<CodeEditor
-						content={jsonData}
-						language="json"
-						editable
-						height="100%"
-						onChange={handleJsonChange}
-					/>
-				</div>
-			</div>
+		<div className="flex flex-col h-full">
+			<AppHeader>
+				<AppHeaderIcon>
+					<Code />
+				</AppHeaderIcon>
+				<AppHeaderTitle>Editor</AppHeaderTitle>
+			</AppHeader>
+			<ResizablePanelGroup direction="vertical" className="flex-1">
+				<ResizablePanel defaultSize={60} minSize={20}>
+					<div className="flex flex-col h-full">
+						<div className="px-4 py-2 border-b">
+							<h3 className="text-sm font-medium text-muted-foreground">
+								JSX Template
+							</h3>
+						</div>
+						<div className="flex-1 overflow-auto">
+							<CodeMirror
+								value={jsxContent}
+								extensions={[basicSetup, javascript({ jsx: true })]}
+								editable
+								onChange={(value) =>
+									updateWidgetSource({ id: widgetSource.id, newView: value })
+								}
+								className="h-full"
+								height="100%"
+								theme="light"
+							/>
+						</div>
+					</div>
+				</ResizablePanel>
+				<ResizableHandle />
+				<ResizablePanel defaultSize={40} minSize={20}>
+					<div className="flex flex-col h-full">
+						<div className="px-4 py-2 border-b">
+							<h3 className="text-sm font-medium text-muted-foreground">
+								Default State (JSON)
+							</h3>
+						</div>
+						<div className="flex-1 overflow-auto">
+							<CodeMirror
+								value={jsonData}
+								extensions={[basicSetup, json()]}
+								editable
+								onChange={handleJsonChange}
+								className="h-full"
+								height="100%"
+								theme="light"
+							/>
+						</div>
+					</div>
+				</ResizablePanel>
+			</ResizablePanelGroup>
 		</div>
 	);
 }

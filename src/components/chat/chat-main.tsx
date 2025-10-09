@@ -66,8 +66,8 @@ export function ChatMain({
 						})
 					) : (
 						<div className="flex flex-1 flex-col items-center justify-center">
-							<div className="text-center text-4xl font-bold text-muted-foreground">
-								Widget Chat
+							<div className="text-center text-xl font-bold text-muted-foreground">
+								Test Chat
 							</div>
 						</div>
 					)}

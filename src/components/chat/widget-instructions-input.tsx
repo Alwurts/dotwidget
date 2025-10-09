@@ -19,7 +19,7 @@ export function WidgetInstructionsInput({
 	);
 
 	return (
-		<div className="p-4 border-b bg-muted/50">
+		<div className="p-4 border-b">
 			<label
 				htmlFor={`${widgetId}-instructions`}
 				className="block text-sm font-medium text-muted-foreground mb-2"
