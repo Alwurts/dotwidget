@@ -64,17 +64,12 @@ export const NodeWidgetRenderer = memo(function NodeWidgetRenderer({
 	uiNode,
 	onInteraction,
 }: WidgetRendererProps) {
-	const fallbackUI = (
-		<div className="p-4 border border-red-200 rounded-lg bg-red-50 text-red-800">
-			<h3 className="font-semibold mb-2">Widget Error</h3>
-			<p className="text-sm">
-				Something went wrong while rendering this widget's UI Node.
-			</p>
-		</div>
-	);
-
 	return (
-		<RendererErrorBoundary fallback={fallbackUI}>
+		<RendererErrorBoundary
+			onError={() => {
+				console.error("Error rendering node widget");
+			}}
+		>
 			{renderNode(uiNode, 0, onInteraction)}
 		</RendererErrorBoundary>
 	);

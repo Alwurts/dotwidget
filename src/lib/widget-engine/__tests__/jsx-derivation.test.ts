@@ -28,8 +28,9 @@ describe.each(allWidgets)("Derivation: $name", (widgetFile) => {
 	test("should derive template (whitespace normalized)", () => {
 		const generatedTemplate = deriveTemplateFromJsx(source.view);
 
+		expect(generatedTemplate).not.toBeNull();
 		// Alternative: compare normalized versions (useful for debugging)
-		expect(normalizeWhitespace(generatedTemplate)).toBe(
+		expect(normalizeWhitespace(generatedTemplate as string)).toBe(
 			normalizeWhitespace(widgetFile.template),
 		);
 	});

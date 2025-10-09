@@ -48,6 +48,31 @@ function ToolInvocationDisplay({ part }: { part: AIToolUIPart }) {
 	);
 }
 
+function ToolResponseDisplay({ part }: { part: AIToolUIPart }) {
+	if (part.state === "input-streaming") {
+		return <Skeleton>Generating response...</Skeleton>;
+	}
+
+	if (part.state === "output-error" || part.output?.success === false) {
+		let messageContent = "Unknown error";
+		if (part.output?.success === false) {
+			messageContent = part.output.error;
+		}
+		return <ChatMessageContent content={messageContent} />;
+	}
+
+	if (part.state === "input-available") {
+		return <Skeleton>Generating response...</Skeleton>;
+	}
+	return (
+		<JSXWidgetRenderer
+			jsxString={part.output.jsx}
+			displayData={part.input as Record<string, unknown>}
+			onWidgetInteraction={() => {}}
+		/>
+	);
+}
+
 export function ChatMessage({
 	message,
 	actionArea,
@@ -85,41 +110,18 @@ export function ChatMessage({
 							);
 						}
 						case "tool-response": {
-							if (!part.output || part.output.success === false) {
-								return (
-									<ChatMessageContent
-										key={`tool-response-${message.id}-${index}`}
-										content={part.output?.error ?? "Unknown error"}
-									/>
-								);
-							}
 							return (
 								<div
 									key={`tool-response-${message.id}-${index}`}
 									className="space-y-4 w-full"
 								>
 									<ToolInvocationDisplay part={part} />
-									<JSXWidgetRenderer
-										jsxString={part.output.jsx}
-										displayData={part.input as Record<string, unknown>}
-										onWidgetInteraction={() => {}}
-									/>
+									<ToolResponseDisplay part={part} />
 								</div>
 							);
 						}
 					}
 
-					if (
-						(part.type.startsWith("tool-") || part.type === "dynamic-tool") &&
-						"toolCallId" in part
-					) {
-						return (
-							<ToolInvocationDisplay
-								key={part.toolCallId}
-								part={part as AIToolUIPart}
-							/>
-						);
-					}
 					return null;
 				})}
 			</ChatMessageContentArea>

@@ -2,7 +2,7 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
 	ChatMessage,
 	ChatMessagesSkeleton,
@@ -33,6 +33,10 @@ export function ChatMain({
 		}),
 	});
 	const [input, setInput] = useState("");
+
+	useEffect(() => {
+		console.log("messages", messages);
+	}, [messages]);
 
 	const isLoading = false;
 

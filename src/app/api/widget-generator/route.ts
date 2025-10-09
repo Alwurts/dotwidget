@@ -1,5 +1,5 @@
-import { openai } from "@ai-sdk/openai";
 import { streamObject } from "ai";
+import { openai } from "@/lib/ai/client";
 import {
 	getWidgetGeneratorContextPrompt,
 	getWidgetGeneratorSystemPrompt,

@@ -21,6 +21,9 @@ Widgets should be very simple pieces of UI. Unless the user explicitly asks for 
 
 If the user request is ambiguous, return the **smallest possible summary**.
 
+**Default state**
+The defaultState should only contain the data that corresponds to what will be shown in the widget and nothing else. Do not add any metadata, extra data, or anything not directly used in the widget template.
+
 That said, avoiding complexity doesn't mean avoiding color and personality. Feel free to use background colors, images, and icons to breathe life into the widget. For example, a flight tracker for Pan America can use a blue gradient for the background with theme="dark" to make it feel branded.
 
 **What are widgets?**
@@ -1934,11 +1937,33 @@ export type WidgetIcon =
   | "external-link"
 \`\`\`
 
-The description / instructions of the widget the user would like you to create is in the next message.
+	The description / instructions of the widget the user would like you to create is in the next message.
 
-You MUST respond by calling the provided tool with the schema: { jsx: string, defaultState?: object }.
+You MUST respond by calling the provided tool with the schema: { jsx: string, defaultState?: object, instructions?: string }.
 
-The jsx should be the widget template, and defaultState should be the data object to hydrate it, IMPORTANT is to first generate the defaultState, then the jsx.
+## Conditional Generation Rules
+
+Check the current-widget-context to see what already exists. Only generate fields that are missing or need to be updated:
+
+1. **Always generate jsx** - This is the UI template that needs to be updated based on user instructions.
+
+2. **Generate defaultState only if**:
+   - It's missing (empty/null) from current context, OR
+   - The UI changes require different data structure, OR
+   - User explicitly asks for data changes
+
+3. **Generate instructions only if**:
+   - They're missing (empty/null) from current context, OR
+   - User explicitly asks for instruction changes, OR
+   - The widget's purpose/scenario has changed significantly
+
+## What to Generate
+
+- **jsx**: The widget template that uses the defaultState data (if applicable).
+- **defaultState** (optional): A JSON object with realistic example data that matches the scenario.
+- **instructions** (optional): A brief role-playing scenario description (2-3 sentences) for the testing agent.
+
+If existing instructions or defaultState are appropriate and don't need changes, omit them from your response.
 `.trim();
 }
 

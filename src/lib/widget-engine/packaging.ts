@@ -28,7 +28,12 @@ export function packageWidgetFile(source: WidgetSource): WidgetFile | null {
 
 	let encodedWidget: string | null = null;
 	try {
-		encodedWidget = btoa(JSON.stringify(source));
+		encodedWidget = btoa(
+			encodeURIComponent(JSON.stringify(source)).replace(
+				/%([0-9A-F]{2})/g,
+				(_match, p1) => String.fromCharCode(parseInt(p1, 16)),
+			),
+		);
 	} catch (error) {
 		console.error("Failed to encode widget:", error);
 		return null;
@@ -60,7 +65,14 @@ export function unpackWidgetFile(file: WidgetFile): WidgetSource {
 			standardBase64EncodedWidget + "=".repeat(paddingNeeded);
 		const decodedString = atob(paddedBase64EncodedWidget);
 
-		const widgetSource: WidgetSource = JSON.parse(decodedString);
+		const widgetSource: WidgetSource = JSON.parse(
+			decodeURIComponent(
+				decodedString.replace(
+					/(.)/g,
+					(c) => `%${("00" + c.charCodeAt(0).toString(16)).slice(-2)}`,
+				),
+			),
+		);
 		return widgetSource;
 	} catch (error) {
 		console.error(`Failed to unpack widget "${file.name}":`, error);

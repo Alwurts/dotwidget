@@ -3,10 +3,13 @@
 "use client";
 
 import { experimental_useObject as useObject } from "@ai-sdk/react";
-import { Loader2, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import {
+	ChatInput,
+	ChatInputSubmit,
+	ChatInputTextArea,
+} from "@/components/ui/chat-input";
 import { useWidgetStore } from "@/stores/widget-store";
 import { widgetGenerationSchema } from "@/types/widget-generation";
 
@@ -31,27 +34,21 @@ export function AIInstructionInput({ widgetId }: AIInstructionInputProps) {
 					newDefaultState: object.defaultState,
 				});
 			}
+			setInputValue("");
 		},
 	});
 
 	useEffect(() => {
-		console.log("object", object);
-	}, [object]);
+		if (object && isLoading) {
+			updateWidgetSource({
+				id: widgetId,
+				newView: object.jsx,
+				newDefaultState: object.defaultState,
+			});
+		}
+	}, [object, updateWidgetSource, widgetId, isLoading]);
 
-	// useEffect(() => {
-	// 	if (object) {
-	// 		updateWidgetSource({
-	// 			id: widgetId,
-	// 			newView: object.jsx,
-	// 			newDefaultState: object.defaultState,
-	// 		});
-	// 		// Clear input for next instruction
-	// 		setInputValue("");
-	// 	}
-	// }, [object, updateWidgetSource, widgetId]);
-
-	const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-		e.preventDefault();
+	const handleSubmit = () => {
 		if (!inputValue.trim() || !activeWidget) {
 			return;
 		}
@@ -68,40 +65,29 @@ export function AIInstructionInput({ widgetId }: AIInstructionInputProps) {
 
 	return (
 		<div className="p-4 border-t bg-background">
-			<form onSubmit={handleSubmit} className="space-y-3">
-				<label
-					htmlFor={`${widgetId}-ai-instructions`}
-					className="flex items-center gap-2 text-sm font-medium text-muted-foreground"
-				>
+			<div className="space-y-3">
+				<div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
 					<Sparkles className="w-4 h-4 text-purple-500" />
 					Describe your changes
-				</label>
-				<Textarea
-					id={`${widgetId}-ai-instructions`}
+				</div>
+				<ChatInput
 					value={inputValue}
 					onChange={(e) => setInputValue(e.target.value)}
-					placeholder="e.g., 'Create a login form with a title, email input, and a submit button.'"
-					rows={3}
-					disabled={isLoading}
-				/>
+					onSubmit={handleSubmit}
+					loading={isLoading}
+				>
+					<ChatInputTextArea
+						placeholder="e.g., 'Create a login form with a title, email input, and a submit button.'"
+						disabled={isLoading}
+					/>
+					<ChatInputSubmit />
+				</ChatInput>
 				{error && (
 					<p className="text-sm text-red-500">
 						An error occurred: {error.message}
 					</p>
 				)}
-				<div className="flex justify-end">
-					<Button type="submit" disabled={isLoading || !inputValue.trim()}>
-						{isLoading ? (
-							<>
-								<Loader2 className="w-4 h-4 mr-2 animate-spin" />
-								Generating...
-							</>
-						) : (
-							"Generate"
-						)}
-					</Button>
-				</div>
-			</form>
+			</div>
 		</div>
 	);
 }

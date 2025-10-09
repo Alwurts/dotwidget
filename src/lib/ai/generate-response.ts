@@ -1,4 +1,3 @@
-import { openai } from "@ai-sdk/openai";
 import {
 	convertToModelMessages,
 	createUIMessageStream,
@@ -6,6 +5,7 @@ import {
 	stepCountIs,
 	streamText,
 } from "ai";
+import { openai } from "@/lib/ai/client";
 import type { AIUIMessage } from "@/types/ai";
 import type { WidgetSchema, WidgetSource } from "@/types/widget-engine";
 import { getAgentSystemPrompt } from "./prompts/agent-prompt";
@@ -30,6 +30,11 @@ export function generateResponse({
 				messages: convertToModelMessages(messages),
 				tools: getAgentTools(writer, { widgetSource, widgetSchema }),
 				stopWhen: stepCountIs(5),
+				providerOptions: {
+					openai: {
+						reasoningEffort: "low", // minimal' | 'low' | 'medium' | 'high'
+					},
+				},
 			});
 			result.consumeStream();
 

@@ -6,23 +6,26 @@ import type { WidgetFile } from "@/types/widget-engine";
 export async function POST(req: Request) {
 	const {
 		messages,
-		selectedWidget,
+		packagedWidget,
 	}: {
 		messages: AIUIMessage[];
-		selectedWidget: WidgetFile | null;
+		packagedWidget: WidgetFile | null;
 	} = await req.json();
 
-	if (!selectedWidget) {
+	console.log("Messages:", messages);
+	console.log("Selected widget:", packagedWidget);
+
+	if (!packagedWidget) {
 		return new Response("No widget selected", { status: 400 });
 	}
 
 	try {
-		const widgetSource = unpackWidgetFile(selectedWidget);
-		const widgetSchema = selectedWidget.jsonSchema;
+		const widgetSource = unpackWidgetFile(packagedWidget);
+		const widgetSchema = packagedWidget.jsonSchema;
 		const instructions =
 			widgetSource.instructions || "No instructions provided";
 
-		console.log("Selected widget:", selectedWidget.name);
+		console.log("Selected widget:", packagedWidget.name);
 		console.log("Unpacked widget source:", widgetSource);
 		console.log("Instructions:", instructions);
 

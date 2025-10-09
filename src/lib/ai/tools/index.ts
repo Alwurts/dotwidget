@@ -1,7 +1,7 @@
 import type { UIMessageStreamWriter } from "ai";
 import type { WidgetSchema, WidgetSource } from "@/types/widget-engine";
 import { createResponseTool } from "./response-tool";
-import { webSearchTool } from "./web-search-tool";
+//import { webSearchTool } from "./web-search-tool";
 
 export const getAgentTools = (
 	uiStreamWriter: UIMessageStreamWriter,
@@ -11,7 +11,6 @@ export const getAgentTools = (
 	},
 ) => {
 	return {
-		"web-search": webSearchTool(uiStreamWriter),
 		response: createResponseTool(uiStreamWriter, props),
 	};
 };

@@ -1,98 +1,19 @@
 "use client";
 
-import { Component, memo, type ReactNode, useCallback, useMemo } from "react";
+import { memo, useCallback, useMemo } from "react";
 import JsxParser from "react-jsx-parser";
 import Widgets from "@/components/widget-ui";
+import { completeJsxTag } from "@/lib/jsx-utils";
 import { cn } from "@/lib/utils";
+import { RendererErrorBoundary } from "./renderer-error-boundary";
 
-// Error boundary component for catching widget rendering errors
-class WidgetErrorBoundary extends Component<
-	{
-		children: ReactNode;
-		fallback?: (props: {
-			error: Error;
-			onWidgetInteraction: (widgetId: string, payload: string) => void;
-		}) => ReactNode;
-		onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
-		onWidgetInteraction: (widgetId: string, payload: string) => void;
-	},
-	{ hasError: boolean; error?: Error }
-> {
-	constructor(props: {
-		children: ReactNode;
-		fallback?: (props: {
-			error: Error;
-			onWidgetInteraction: (widgetId: string, payload: string) => void;
-		}) => ReactNode;
-		onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
-		onWidgetInteraction: (widgetId: string, payload: string) => void;
-	}) {
-		super(props);
-		this.state = { hasError: false };
-	}
-
-	static getDerivedStateFromError(error: Error) {
-		// Update state so the next render will show the fallback UI
-		return { hasError: true, error };
-	}
-
-	componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-		// Log the error or send it to an error reporting service
-		console.error("Widget Error Boundary caught an error:", error, errorInfo);
-
-		// Call the optional onError callback
-		this.props.onError?.(error, errorInfo);
-	}
-
-	render() {
-		if (this.state.hasError && this.state.error) {
-			// Render custom fallback UI if provided
-			if (this.props.fallback) {
-				return this.props.fallback({
-					error: this.state.error,
-					onWidgetInteraction: this.props.onWidgetInteraction,
-				});
-			}
-
-			// Default fallback UI with interactive button
-			return (
-				<div className="p-4 border border-red-200 rounded-lg bg-red-50 text-red-800">
-					<h3 className="font-semibold mb-2">Widget Error</h3>
-					<p className="text-sm mb-3">
-						Something went wrong while rendering this widget.
-					</p>
-					<button
-						type="button"
-						onClick={() =>
-							this.props.onWidgetInteraction(
-								"error-widget",
-								JSON.stringify({
-									action: "error_occurred",
-									error_message: this.state.error?.message,
-									timestamp: new Date().toISOString(),
-								}),
-							)
-						}
-						className="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700 transition-colors mb-2"
-					>
-						Report Error
-					</button>
-					{this.state.error && (
-						<details className="mt-2">
-							<summary className="cursor-pointer text-xs">
-								Error details
-							</summary>
-							<pre className="mt-1 text-xs bg-red-100 p-2 rounded overflow-auto">
-								{this.state.error.message}
-							</pre>
-						</details>
-					)}
-				</div>
-			);
-		}
-
-		return this.props.children;
-	}
+interface JsxWidgetRendererProps {
+	jsxString: string;
+	displayData?: Record<string, unknown>;
+	onWidgetInteraction: (widgetId: string, payload: string) => void;
+	onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
+	state?: "disabled" | "read-only" | "streaming";
+	fixIncompleteJsx?: boolean;
 }
 
 /**
@@ -103,19 +24,13 @@ class WidgetErrorBoundary extends Component<
  * @param onWidgetInteraction - The function to call when the widget is interacted with.
  * @param state - The state of the widget ("disabled", "readOnly", or "streaming").
  */
-export const JSXWidgetRenderer = memo(function WidgetRenderer({
+function JSXWidgetRendererInner({
 	jsxString,
 	displayData,
 	onWidgetInteraction,
-	onError,
 	state,
-}: {
-	jsxString: string;
-	displayData?: Record<string, unknown>;
-	onWidgetInteraction: (widgetId: string, payload: string) => void;
-	onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
-	state?: "disabled" | "read-only" | "streaming";
-}) {
+	fixIncompleteJsx = true,
+}: JsxWidgetRendererProps) {
 	// Memoize the widget interaction callback to prevent recreating it on every render
 	const widgetInteractionCallback = useCallback(
 		// biome-ignore lint/suspicious/noExplicitAny: We need it to be any to handle the event
@@ -172,25 +87,34 @@ export const JSXWidgetRenderer = memo(function WidgetRenderer({
 		[displayData, widgetInteractionCallback],
 	);
 
+	const processedJsx = useMemo(() => {
+		return fixIncompleteJsx ? completeJsxTag(jsxString) : jsxString;
+	}, [jsxString, fixIncompleteJsx]);
+
 	return (
-		<WidgetErrorBoundary
-			onError={onError}
-			onWidgetInteraction={onWidgetInteraction}
-		>
-			<JsxParser
-				blacklistedAttrs={[]}
-				bindings={bindings}
-				jsx={jsxString}
-				className={cn(
-					state === "disabled" &&
-						"opacity-50 cursor-not-allowed pointer-events-none",
-					state === "read-only" && "pointer-events-none",
-					state === "streaming" &&
-						"opacity-65 cursor-not-allowed pointer-events-none animate-pulse",
-				)}
-				// @ts-expect-error - We need to use the Widgets object to pass the components to the JsxParser
-				components={{ ...Widgets }}
-			/>
-		</WidgetErrorBoundary>
+		<JsxParser
+			blacklistedAttrs={[]}
+			bindings={bindings}
+			jsx={processedJsx}
+			className={cn(
+				state === "disabled" &&
+					"opacity-50 cursor-not-allowed pointer-events-none",
+				state === "read-only" && "pointer-events-none",
+				state === "streaming" &&
+					"opacity-65 cursor-not-allowed pointer-events-none animate-pulse",
+			)}
+			// @ts-expect-error - We need to use the Widgets object to pass the components to the JsxParser
+			components={{ ...Widgets }}
+		/>
+	);
+}
+
+export const JSXWidgetRenderer = memo(function JSXWidgetRenderer(
+	props: JsxWidgetRendererProps,
+) {
+	return (
+		<RendererErrorBoundary onError={props.onError}>
+			<JSXWidgetRendererInner {...props} />
+		</RendererErrorBoundary>
 	);
 });
