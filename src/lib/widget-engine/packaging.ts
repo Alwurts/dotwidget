@@ -1,8 +1,8 @@
 // src/lib/widget-engine/packaging.ts
 import type { WidgetFile, WidgetSource } from "@/types/widget-engine";
-import { deriveSchemaFromJsx } from "./derivation";
 import { deriveTemplateFromJsx } from "./jsx-derivation";
 import { renderTemplate } from "./rendering";
+import { deriveSchemaFromJson } from "./schema-derivation";
 
 /**
  * Packages a WidgetSource into a complete, distributable WidgetFile.
@@ -11,7 +11,9 @@ import { renderTemplate } from "./rendering";
  */
 export function packageWidgetFile(source: WidgetSource): WidgetFile {
 	const template = deriveTemplateFromJsx(source.view);
-	const jsonSchema = deriveSchemaFromJsx(source.view);
+	const jsonSchema = source.defaultState
+		? deriveSchemaFromJson(source.defaultState)
+		: {};
 
 	const outputJsonPreview = renderTemplate(template, source.defaultState || {});
 

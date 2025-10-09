@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { deriveTemplateFromJsx, unpackWidgetFile } from "@/lib/widget-engine";
+import { deriveTemplateFromJsx, renderTemplate, unpackWidgetFile } from "@/lib/widget-engine";
+//import { renderTemplate } from "@/lib/widget-engine/rendering";
 import type { WidgetSource } from "@/types/widget-engine";
 import { loadWidgetFilesFromDisk, normalizeWhitespace } from "./test-utils";
+import { deriveSchemaFromJson } from "../schema-derivation";
 
 const allWidgets = loadWidgetFilesFromDisk();
 
@@ -26,6 +28,24 @@ describe.each(allWidgets)("Derivation: $name", (widgetFile) => {
 		expect(normalizeWhitespace(generatedTemplate)).toBe(
 			normalizeWhitespace(widgetFile.template),
 		);
+	});
+
+	test("should derive schema matching golden file", () => {
+		const generatedSchema = source.defaultState
+			? deriveSchemaFromJson(source.defaultState)
+			: {};
+
+		expect(generatedSchema).toEqual(widgetFile.jsonSchema);
+	});
+
+	test("should render template with default data matching output preview", () => {
+		const renderedOutput = renderTemplate(
+			widgetFile.template,
+			source.defaultState || {},
+		);
+
+		// The rendered output should match the pre-computed outputJsonPreview
+		expect(renderedOutput).toEqual(widgetFile.outputJsonPreview);
 	});
 });
 

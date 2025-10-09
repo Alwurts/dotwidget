@@ -21,11 +21,55 @@ export function renderTemplate(
 		env.addFilter("tojson", (value: unknown) => JSON.stringify(value));
 
 		const renderedString = env.renderString(template, data);
-		return JSON.parse(renderedString);
+		const result = JSON.parse(renderedString);
+
+		// Post-process to remove empty children arrays for cleaner output
+		return removeEmptyChildren(result);
 	} catch (error) {
 		console.error("Template rendering failed:", error);
 		throw new Error(
 			`Failed to render template: ${error instanceof Error ? error.message : "Unknown error"}`,
 		);
 	}
+}
+
+/**
+ * Recursively removes empty children arrays from the UI node tree.
+ * This produces cleaner output that matches the expected widget format.
+ */
+function removeEmptyChildren(node: WidgetUINode): WidgetUINode {
+	if (typeof node !== "object" || node === null) {
+		return node;
+	}
+
+	const result = { ...node };
+
+	// Remove empty children arrays
+	if (Array.isArray(result.children) && result.children.length === 0) {
+		delete result.children;
+	} else if (Array.isArray(result.children)) {
+		// Recursively process children
+		result.children = result.children.map(removeEmptyChildren);
+	}
+
+	// Process other object properties that might contain nested nodes
+	for (const key in result) {
+		if (
+			key !== "children" &&
+			typeof result[key] === "object" &&
+			result[key] !== null
+		) {
+			if (Array.isArray(result[key])) {
+				result[key] = result[key].map((item: unknown) =>
+					typeof item === "object" && item !== null
+						? removeEmptyChildren(item as WidgetUINode)
+						: item,
+				);
+			} else {
+				result[key] = removeEmptyChildren(result[key] as WidgetUINode);
+			}
+		}
+	}
+
+	return result;
 }
