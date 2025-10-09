@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
+import { withPlausibleProxy } from "next-plausible";
 
-const nextConfig: NextConfig = {
+const nextConfig: NextConfig = withPlausibleProxy({
+	customDomain: "https://plausible.alwurts.com",
+})({
 	// Turbopack configuration (used by default in Next.js 15+)
 	turbopack: {
 		rules: {
@@ -19,6 +22,6 @@ const nextConfig: NextConfig = {
 		});
 		return config;
 	},
-};
+});
 
 export default nextConfig;
